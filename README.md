@@ -6,7 +6,8 @@ Werktitel; merkcheck volgt.
 
 ## Wat erin zit
 
-- `index.html`: de complete app (HTML, CSS en JavaScript in één bestand).
+- `index.html`: de pagina; laadt `css/app.css` en de scripts in `js/`.
+- `js/app.js`: schermen en logica. `js/data.js`: voorbeelddata. `js/platform.js`: opslag en herkenning per omgeving. `js/scan-prompt.js`: de herkenningsprompt, gedeeld met de server.
 - `products.json`: 673 echte whiskyflessen met barcode, merk, soort, ABV, inhoud en foto, uit Open Food Facts.
 - `distilleries.json`: whiskydistilleerderijen met land, regio, oprichtingsjaar, eigenaar en foto, uit Wikidata en Wikimedia Commons.
 - `sp/`: de productfoto's en distilleerderijfoto's, samengevoegd tot sprite sheets.

@@ -8,6 +8,10 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Toegevoegd
 - CHANGELOG en versienummer in de app (Profiel).
 - Werkwijze voor versiebeheer in de README.
+- Platform-laag (`js/platform.js`): kiest per omgeving opslag (account in Claude of browser) en labelherkenning (Claude of eigen backend).
+
+### Gewijzigd
+- Code opgesplitst in `css/app.css`, `js/data.js`, `js/scan-prompt.js`, `js/platform.js` en `js/app.js`.
 
 ## [0.1.0] - 2026-12-12
 
