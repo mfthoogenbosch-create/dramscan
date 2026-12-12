@@ -5,6 +5,16 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+### Toegevoegd
+- 291 whiskydistilleerderijen uit Wikidata (land, streek of eiland, oprichtingsjaar, eigenaar, website, Wikipedia), te zoeken onder Zoeken.
+- Fleskaart toont de bijbehorende distilleerderij; de distilleerderij toont haar flessen in de database.
+- `scripts/dist.py` kan met `DRAMSCAN_PHOTOS=0` alleen de gegevens ophalen.
+
+### Bekend
+- Nog geen foto's van distilleerderijen: Wikimedia Commons beperkte de verzoeken. Het script haalt ze op met maker en licentie zodra het wel lukt.
+
 ## [0.2.0] - 2026-12-12
 
 ### Toegevoegd
@@ -27,6 +37,7 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mfthoogenbosch-create/dramscan/releases/tag/v0.1.0
