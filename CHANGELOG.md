@@ -5,6 +5,18 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
+### Toegevoegd
+- Beheeromgeving (`admin.html`) voor de eigenaar en Editors: overzicht, inzendingen modereren, producten corrigeren of verbergen, slijterijen, prijzen en voorraad, acties en sponsoring.
+- Acties boven 25% korting kunnen niet worden opgeslagen (Alcoholwet).
+- De app leest slijterijen, prijzen, acties, sponsoring en catalogus uit de beheeromgeving; zonder beheerdata blijft de voorbeelddata staan.
+- Nieuwe flessen van gebruikers gaan naar de moderatie.
+- Link naar de beheeromgeving onder Profiel, alleen voor beheerders.
+
+### Gewijzigd
+- Niet-geverifieerde gebruikers zien de gewone prijs; de actieprijs pas na leeftijdsverificatie.
+
 ## [0.3.0] - 2026-12-12
 
 ### Toegevoegd
@@ -37,7 +49,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mfthoogenbosch-create/dramscan/releases/tag/v0.1.0

@@ -7,6 +7,7 @@ Werktitel; merkcheck volgt.
 ## Wat erin zit
 
 - `index.html`: de pagina; laadt `css/app.css` en de scripts in `js/`.
+- `admin.html`, `js/admin.js`, `css/admin.css`: de beheeromgeving. `js/live.js`: de beheerdata die app en beheer delen.
 - `js/app.js`: schermen en logica. `js/data.js`: voorbeelddata. `js/platform.js`: opslag en herkenning per omgeving. `js/scan-prompt.js`: de herkenningsprompt, gedeeld met de server.
 - `products.json`: 673 echte whiskyflessen met barcode, merk, soort, ABV, inhoud en foto, uit Open Food Facts.
 - `distilleries.json`: 291 whiskydistilleerderijen met land, streek of eiland, oprichtingsjaar en eigenaar, uit Wikidata. Foto's uit Wikimedia Commons volgen.
@@ -29,7 +30,8 @@ Werktitel; merkcheck volgt.
 | Productdatabase (673 flessen) en foto's | Echt, Open Food Facts |
 | Distilleerderijen | Echt, Wikidata (foto's volgen) |
 | 15 flessen met smaakprofiel en score | Voorbeelddata |
-| Slijterijen, prijzen, veilingwaarden | Voorbeelddata (verzonnen slijterijen) |
+| Slijterijen, prijzen, acties, sponsoring | Uit de beheeromgeving; zolang die leeg is voorbeelddata (verzonnen slijterijen) |
+| Veilingwaarden | Voorbeelddata |
 | Leeftijdsverificatie (iDIN/itsme), betaling | Nagebootst |
 
 ## Draaien
@@ -40,6 +42,22 @@ De app draait volledig in Claude als artifact. Twee onderdelen gebruiken daar he
 
 - **Labelherkenning** (`claude.use('sample')`): buiten Claude gebruikt de app de eigen backend in `server/` (zie hieronder).
 - **Opslaan in je account** (`claude.use('db')`): buiten Claude valt de app terug op opslag in de browser (localStorage). Voor echte accounts is een backend nodig, bijvoorbeeld Supabase of Firebase.
+
+## Beheeromgeving (`admin.html`)
+
+Voor de eigenaar en mensen die als Editor zijn gedeeld. Bereikbaar via Profiel → Beheer in de app, of direct via `admin.html`.
+
+| Onderdeel | Wat je doet |
+| --- | --- |
+| Overzicht | Kerncijfers en of de app live data of voorbeelddata toont |
+| Inzendingen | Flessen die gebruikers insturen goedkeuren of afwijzen |
+| Producten | Gegevens corrigeren of een product verbergen |
+| Slijterijen | Winkels toevoegen, wijzigen, (de)activeren of verwijderen |
+| Prijzen | Prijs en voorraad per slijterij en product |
+| Acties | Kortingsacties; meer dan 25% wordt geweigerd (Alcoholwet) |
+| Sponsoring | De ene gesponsorde fles kiezen of uitzetten |
+
+De data staat in de gedeelde database van het Claude-platform (paden in `js/live.js`). Toegangsregels: iedereen leest, alleen beheerders schrijven; elke gebruiker schrijft alleen zijn eigen gegevens en inzendingen, en alleen beheerders lezen alle inzendingen. In de versie met eigen server is beheer nog niet beschikbaar.
 
 ## Eigen backend (`server/`)
 

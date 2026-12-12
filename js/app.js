@@ -7,13 +7,15 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.3.0';
+const VERSION='0.4.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
 let store=null,dbReady=false,saving=false,again=false;
-let PROD=[],DIST=[],dataState='loading';
-const all=()=>[...CAT,...PROD,...Object.values(S.custom)];
+let PROD=[],DIST=[],dataState='loading',LIVE=null,SH=null,BASE=null;
+/* Catalogus: voorbeeldflessen + Open Food Facts + goedgekeurde inzendingen, met correcties uit beheer. */
+const all=()=>[...(BASE??=LIVE?LiveData.applyCatalog([...CAT,...PROD],LIVE.catalog):[...CAT,...PROD]),...Object.values(S.custom)];
+const liveShops=()=>LIVE&&LIVE.shops.some(x=>x.active!==false);
 const own=()=>[...CAT,...Object.values(S.custom)];
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function spr(r,w,ar,rad=10){
@@ -30,7 +32,7 @@ async function loadData(){
     const [pr,dr]=await Promise.allSettled([fetch('products.json').then(r=>r.json()),fetch('distilleries.json').then(r=>r.json())]);
     const p=pr.status==='fulfilled'?pr.value:[],d=dr.status==='fulfilled'?dr.value:[];
     PROD=p.map(x=>({id:'p'+x.ean,n:x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n,d:x.brand,reg:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,img:x.img,src:x.src,sold:x.sold,prod:true}));
-    DIST=d;dataState='ok';
+    DIST=d;dataState='ok';BASE=null;
   }catch(e){dataState='err'}
   render();
 }
@@ -58,7 +60,19 @@ async function initDb(){
 }
 
 /* ---------- prices ---------- */
+const STOCK={in:'Op voorraad',low:'Laatste flessen'};
 function prices(b){
+  if(liveShops()){
+    const day=today();
+    return LIVE.prices.filter(x=>x.product===b.id&&STOCK[x.stock||'in']).map(x=>{
+      const s=LIVE.shops.find(y=>y.id===x.shop);if(!s||s.active===false||!(+x.price>0))return null;
+      let p=+x.price,tag=null,hidden=null;
+      const pr=LIVE.promos.find(y=>y.product===b.id&&y.shop===x.shop&&LiveData.promoActive(y,day));
+      let promo=false;
+      if(pr){if(+pr.pct>LiveData.MAX_PCT)hidden=+pr.pct;else{promo=true;if(S.verified){p=p*(1-pr.pct/100);tag='Actie −'+(+pr.pct)+'%'}}}
+      return{s:{n:s.n,c:s.c||'',km:+s.km||0},p:Math.round(p*100)/100,stock:STOCK[x.stock||'in'],tag,hidden,promo};
+    }).filter(Boolean);
+  }
   if(!b.rrp)return[];
   return SHOPS.map((s,i)=>{
     const h=hash(b.id+s.n);
@@ -66,8 +80,9 @@ function prices(b){
     let p=b.rrp*(0.93+(h%14)/100);
     const pr=PROMO.find(x=>x.b===b.id&&x.s===i);
     let tag=null,hidden=null;
-    if(pr){if(pr.pct>25)hidden=pr.pct;else{p=p*(1-pr.pct/100);tag='Actie −'+pr.pct+'%'}}
-    return{s,p:Math.round(p*100)/100,stock:h%3?'Op voorraad':'Laatste flessen',tag,hidden}
+    let promo=false;
+    if(pr){if(pr.pct>25)hidden=pr.pct;else{promo=true;if(S.verified){p=p*(1-pr.pct/100);tag='Actie −'+pr.pct+'%'}}}
+    return{s,p:Math.round(p*100)/100,stock:h%3?'Op voorraad':'Laatste flessen',tag,hidden,promo}
   }).filter(Boolean);
 }
 const low=b=>{const p=prices(b);return p.length?Math.min(...p.map(x=>x.p)):null};
@@ -160,7 +175,8 @@ V.search=()=>{
   }
   let r=all().filter(b=>!ql||norm(b.n+' '+b.d+' '+b.reg+' '+(b.cask||'')+' '+(b.ean||'')).includes(ql));
   r.sort(sort==='price'?(a,b)=>(low(a)??1e9)-(low(b)??1e9):(a,b)=>(b.sc||0)-(a.sc||0));
-  const sp=S.verified&&!ql?get(SPONSOR.b):null;
+  const spId=LIVE?.sponsor?(LIVE.sponsor.active?LIVE.sponsor.product:null):(liveShops()?null:SPONSOR.b);
+  const sp=S.verified&&!ql&&spId?get(spId):null;
   return `<h2 style="font-size:30px;margin-bottom:12px">Zoeken</h2>${seg}
   <input type="search" id="q" placeholder="Fles, merk, soort of barcode" value="${esc(q)}" aria-label="Zoeken">
   <div class="row" style="margin:12px 0"><div class="seg" role="group" aria-label="Sorteren">
@@ -205,8 +221,9 @@ V.me=()=>{
    <div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>Beoordelingen</b><span>${nR} fles${nR===1?'':'sen'} beoordeeld</span></div></div>
   </div>
   ${smaak()}
+  ${SH?.admin?'<div class="sec-t"><h3>Beheer</h3></div><a class="btn sec sm" href="admin.html">Naar de beheeromgeving</a>':''}
   <div class="sec-t"><h3>Over dit prototype</h3></div>
-  <p class="note">Labelscan werkt echt via beeldherkenning en zoekt ook op barcode. Productdatabase: ${PROD.length} echte flessen met foto uit Open Food Facts en ${DIST.length} distilleerderijen uit Wikidata. De 15 voorbeeldflessen met smaakprofiel, de slijterijen, prijzen, scores en veilingwaarden zijn voorbeelddata. Verificatie en betaling zijn nagebootst. Je gegevens worden in je account bewaard als dat beschikbaar is, anders in deze browser.</p>
+  <p class="note">Labelscan werkt echt via beeldherkenning en zoekt ook op barcode. Productdatabase: ${PROD.length} echte flessen met foto uit Open Food Facts en ${DIST.length} distilleerderijen uit Wikidata. De 15 voorbeeldflessen met smaakprofiel, scores en veilingwaarden zijn voorbeelddata. Slijterijen en prijzen: ${liveShops()?'uit de beheeromgeving':'voorbeelddata, tot ze in de beheeromgeving zijn ingevoerd'}. Verificatie en betaling zijn nagebootst. Je gegevens worden in je account bewaard als dat beschikbaar is, anders in deze browser.</p>
   <button class="btn sec sm" data-act="reset" style="margin-top:8px">Alles wissen</button>
   <p class="note" style="margin-top:16px">Versie ${VERSION}</p>`;
 };
@@ -243,9 +260,9 @@ function showBottle(id){
    <button class="btn sec sm" data-act="addcoll">${c?'In collectie ('+c.qty+')':'In collectie'}</button></div>
   ${b.t?`<div class="sec-t"><h3>Smaakprofiel</h3></div><div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><div class="bar"><i style="width:${b.t[i]/5*100}%"></i></div></div>`).join('')}</div>`:''}
   <div class="sec-t"><h3>Bij jou in de buurt</h3><div class="seg" role="group" aria-label="Sorteer prijzen"><button data-ps="price" aria-pressed="${psort==='price'}">Prijs</button><button data-ps="km" aria-pressed="${psort==='km'}">Afstand</button></div></div>
-  ${ps.length?`<div class="list">${ps.map(x=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(x.s.n)}</b><span>${esc(x.s.c)} · ${String(x.s.km).replace('.',',')} km · ${x.stock}</span>${x.tag&&S.verified?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
+  ${ps.length?`<div class="list">${ps.map(x=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(x.s.n)}</b><span>${esc(x.s.c)} · ${String(x.s.km).replace('.',',')} km · ${x.stock}</span>${x.tag?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
   ${hid?`<p class="note">Een actie van ${hid.hidden}% korting wordt niet getoond: de Alcoholwet staat buiten de horeca maximaal 25% toe.</p>`:''}
-  ${!S.verified&&ps.some(x=>x.tag)?'<p class="note">Aanbiedingen zie je na leeftijdsverificatie (Profiel).</p>':''}
+  ${!S.verified&&ps.some(x=>x.promo)?'<p class="note">Aanbiedingen zie je na leeftijdsverificatie (Profiel).</p>':''}
   ${b.val?`<div class="sec-t"><h3>Marktwaarde</h3></div><div class="bigv"><b>${eur(b.val[0])} – ${eur(b.val[1])}</b><span>${b.val[2]} verkopen op veilingen · laatste: ${esc(b.val[3])}</span></div>`:
    `<div class="sec-t"><h3>Marktwaarde</h3></div><p class="note">Geen betrouwbare waarde: te weinig recente veilingverkopen van deze botteling.</p>`}
   ${rt&&(rt.nose||rt.pal||rt.fin)?`<div class="sec-t"><h3>Jouw notities</h3></div><p style="margin:0">${[rt.nose&&'Neus: '+esc(rt.nose),rt.pal&&'Smaak: '+esc(rt.pal),rt.fin&&'Afdronk: '+esc(rt.fin)].filter(Boolean).join('<br>')}</p>`:''}
@@ -355,6 +372,17 @@ function dbMatch(g){
     let sc=hit/Math.max(W.size,t.size);if(g.age&&b.age&&+g.age!==b.age)sc*=.3;if(g.age&&b.age&&+g.age===b.age)sc=Math.min(1,sc+.15);return{id:b.id,conf:Math.min(.9,sc)}})
    .filter(x=>x.conf>=.35).sort((a,b)=>b.conf-a.conf).slice(0,3);
 }
+/* Nieuwe fles naar de moderatie (alleen in Claude); de gebruiker ziet hem meteen zelf. */
+async function submit(b){
+  if(!SH?.uid){toast('Toegevoegd aan je eigen lijst');return}
+  try{
+    const ref=SH.db.doc('submissions/'+SH.uid);
+    const item={n:b.n,d:b.d,reg:b.reg,age:b.age,abv:b.abv,cask:b.cask,status:'pending',date:today()};
+    const snap=await ref.get();
+    if(snap.exists)await ref.update({items:{[b.id]:item}});else await ref.set({items:{[b.id]:item}});
+    toast('Toegevoegd; wacht op moderatie');
+  }catch(e){toast('Toegevoegd aan je eigen lijst; insturen lukte niet')}
+}
 function addRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);save()}
 
 /* ---------- gate ---------- */
@@ -403,7 +431,7 @@ document.addEventListener('click',e=>{
    case 'savenew':{const n=$('#nn').value.trim();if(!n){toast('Geef de fles een naam');break}
      const nid='u'+Date.now().toString(36);
      S.custom[nid]={id:nid,n,d:$('#nd').value.trim(),reg:$('#nr').value.trim(),age:parseInt($('#na').value)||null,abv:parseFloat($('#nb').value)||'?',cask:$('#nc').value.trim(),custom:true,liq:'#b8692a',lab:'#efe6d2',val:null};
-     addRecent(nid);save();render();showBottle(nid);toast('Toegevoegd; wacht op moderatie');break}
+     addRecent(nid);save();render();showBottle(nid);submit(S.custom[nid]);break}
    case 'copycoll':{const lines=Object.entries(S.coll).map(([i,v])=>{const b=get(i);return b?`${v.qty}× ${b.n}${v.paid?' (aankoop '+eur(v.paid)+')':''}${b.val?' — waarde '+eur(b.val[0])+'–'+eur(b.val[1]):''}`:''}).filter(Boolean).join('\n');
      navigator.clipboard?.writeText('Mijn whiskycollectie\n'+lines).then(()=>toast('Overzicht gekopieerd'),()=>toast('Kopiëren lukte niet'));break}
    case 'collector':showCollector();break;
@@ -418,6 +446,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)doScan(f)};
 
 render();gate();loadData();
+Platform.shared().then(async c=>{
+  if(!c)return;SH=c;
+  try{LIVE=await LiveData.load(c.db);BASE=null}catch(e){}
+  render();
+});
 Platform.recognizer().then(r=>{rec=r;scanAvail=!!r;if(tab==='scan')render()}).catch(()=>{scanAvail=false});
 initDb();
 }
