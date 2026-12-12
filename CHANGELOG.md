@@ -5,7 +5,10 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 ### Toegevoegd
+- Eigen backend (`server/`): serveert de app en doet labelherkenning via de Claude API (`/api/scan`), met limiet per IP-adres en tests.
 - CHANGELOG en versienummer in de app (Profiel).
 - Werkwijze voor versiebeheer in de README.
 - Platform-laag (`js/platform.js`): kiest per omgeving opslag (account in Claude of browser) en labelherkenning (Claude of eigen backend).
@@ -24,5 +27,6 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mfthoogenbosch-create/dramscan/releases/tag/v0.1.0

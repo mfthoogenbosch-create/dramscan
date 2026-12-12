@@ -31,8 +31,8 @@ const Platform=(()=>{
     if(await backend())return{
       name:'backend',
       async run({blob,catalog}){
-        const f=new FormData();f.append('image',blob,'scan.jpg');f.append('catalog',catalog);
-        const r=await fetch(API+'/api/scan',{method:'POST',body:f});
+        const image=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
+        const r=await fetch(API+'/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mediaType:blob.type||'image/jpeg',catalog})});
         const j=await r.json().catch(()=>({}));
         if(!r.ok){const e=new Error(j.error||'Scan mislukt');e.code=r.status===429?'rate_limited':'backend';throw e}
         return j.text;
