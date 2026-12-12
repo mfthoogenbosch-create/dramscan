@@ -158,6 +158,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
+const VERSION='0.1.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -354,7 +355,8 @@ V.me=()=>{
   ${smaak()}
   <div class="sec-t"><h3>Over dit prototype</h3></div>
   <p class="note">Labelscan werkt echt via beeldherkenning en zoekt ook op barcode. Productdatabase: ${PROD.length} echte flessen met foto uit Open Food Facts en ${DIST.length} distilleerderijen uit Wikidata. De 15 voorbeeldflessen met smaakprofiel, de slijterijen, prijzen, scores en veilingwaarden zijn voorbeelddata. Verificatie en betaling zijn nagebootst. Je gegevens worden in je account bewaard als dat beschikbaar is, anders in deze browser.</p>
-  <button class="btn sec sm" data-act="reset" style="margin-top:8px">Alles wissen</button>`;
+  <button class="btn sec sm" data-act="reset" style="margin-top:8px">Alles wissen</button>
+  <p class="note" style="margin-top:16px">Versie ${VERSION}</p>`;
 };
 function smaak(){
   const r=Object.entries(S.ratings).filter(([id])=>get(id));

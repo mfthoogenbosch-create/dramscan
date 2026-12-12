@@ -57,6 +57,13 @@ python3 scripts/sprite.py p && python3 scripts/sprite.py d
 
 Wikimedia beperkt het aantal verzoeken; `dist.py` wacht dan en gaat verder.
 
+## Versiebeheer
+
+- `main` bevat altijd een werkende versie.
+- Nieuw werk gebeurt op een eigen branch (`feature/...`, `fix/...`, `chore/...`) en gaat via een merge naar `main`.
+- Elke wijziging komt onder `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+- Een release krijgt een tag `vX.Y.Z`; het versienummer staat ook in `index.html` (`VERSION`) en is te zien onder Profiel.
+
 ## Bronnen en licenties
 
 - **Open Food Facts**: data onder de [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/), foto's onder [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Bron: bijdragers van [Open Food Facts](https://world.openfoodfacts.org). De data is door vrijwilligers ingevoerd en kan fouten bevatten.
