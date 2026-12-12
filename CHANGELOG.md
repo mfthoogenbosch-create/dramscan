@@ -1,0 +1,24 @@
+# Changelog
+
+Alle noemenswaardige wijzigingen aan Dramscan staan hier, nieuwste bovenaan.
+Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.MINOR.PATCH`. Zolang de app een prototype is, blijft MAJOR op 0.
+
+## [Unreleased]
+
+### Toegevoegd
+- CHANGELOG en versienummer in de app (Profiel).
+- Werkwijze voor versiebeheer in de README.
+
+## [0.1.0] - 2026-12-12
+
+### Toegevoegd
+- Prototype van de app: labelscan met beeldherkenning, fleskaart met smaakprofiel, prijzen bij slijterijen, beoordelen, wensenlijst met prijsalert, collectie met marktwaarde, Collector-abonnement (demo).
+- Reclameregels: gesponsorde content en aanbiedingen pas na leeftijdsverificatie, acties boven 25% korting verborgen.
+- Productdatabase met 673 whiskyflessen en foto's uit Open Food Facts; zoeken op naam, merk, soort en barcode.
+- Scripts om de data opnieuw op te bouwen.
+
+### Gewijzigd
+- Leeftijdspagina bij de start tijdelijk uitgezet.
+
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mfthoogenbosch-create/dramscan/releases/tag/v0.1.0
