@@ -38,8 +38,28 @@ Lokaal: `python3 -m http.server` in deze map en open `http://localhost:8000`.
 
 De app draait volledig in Claude als artifact. Twee onderdelen gebruiken daar het Claude-platform en werken buiten Claude (bijvoorbeeld op GitHub Pages) niet vanzelf:
 
-- **Labelherkenning** (`claude.use('sample')`): buiten Claude is een eigen beeldherkennings-API met sleutel en een kleine backend nodig.
+- **Labelherkenning** (`claude.use('sample')`): buiten Claude gebruikt de app de eigen backend in `server/` (zie hieronder).
 - **Opslaan in je account** (`claude.use('db')`): buiten Claude valt de app terug op opslag in de browser (localStorage). Voor echte accounts is een backend nodig, bijvoorbeeld Supabase of Firebase.
+
+## Eigen backend (`server/`)
+
+Met de server werkt scannen ook buiten Claude. Hij serveert de app en heeft twee endpoints:
+
+- `GET /api/health`: controle of de server draait.
+- `POST /api/scan`: ontvangt de foto (JSON met base64) en vraagt Claude (`claude-opus-5-5`) om het etiket te lezen. De prompt staat in `js/scan-prompt.js` en is dezelfde als in de artifact-versie.
+
+```bash
+cd server
+npm install
+ant auth login        # of: export ANTHROPIC_API_KEY=...
+npm start             # http://localhost:8787
+npm test              # tests zonder API-aanroep
+```
+
+Instellingen via omgevingsvariabelen: `PORT` (standaard 8787), `DRAMSCAN_MODEL`, `DRAMSCAN_SCANS_PER_MIN` (standaard 10 per IP-adres).
+De app vindt de server vanzelf als hij van dezelfde server komt. Draait de app ergens anders (bijvoorbeeld GitHub Pages), zet dan vóór de scripts `<script>window.DRAMSCAN_API='https://jouw-server'</script>` in `index.html`; de server moet dan nog CORS toestaan.
+
+Elke scan is een betaalde API-aanroep. Opslag van accounts zit nog niet in de server; de app bewaart dan in de browser.
 
 ## Data opnieuw opbouwen
 
