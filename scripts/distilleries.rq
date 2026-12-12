@@ -1,9 +1,10 @@
-SELECT ?d ?dLabel ?img ?countryLabel ?regionLabel ?inception ?ownerLabel ?site ?coord ?article WHERE {
+SELECT ?d ?dLabel ?img ?countryLabel ?regionLabel ?areaLabel ?inception ?ownerLabel ?site ?coord ?article WHERE {
   ?cls rdfs:label "whisky distillery"@en .
   ?d wdt:P31 ?cls .
   OPTIONAL { ?d wdt:P18 ?img }
   OPTIONAL { ?d wdt:P17 ?country }
   OPTIONAL { ?d wdt:P131 ?region }
+  OPTIONAL { ?d wdt:P706 ?area }
   OPTIONAL { ?d wdt:P571 ?inception }
   OPTIONAL { ?d wdt:P127 ?owner }
   OPTIONAL { ?d wdt:P856 ?site }

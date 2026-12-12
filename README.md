@@ -9,7 +9,7 @@ Werktitel; merkcheck volgt.
 - `index.html`: de pagina; laadt `css/app.css` en de scripts in `js/`.
 - `js/app.js`: schermen en logica. `js/data.js`: voorbeelddata. `js/platform.js`: opslag en herkenning per omgeving. `js/scan-prompt.js`: de herkenningsprompt, gedeeld met de server.
 - `products.json`: 673 echte whiskyflessen met barcode, merk, soort, ABV, inhoud en foto, uit Open Food Facts.
-- `distilleries.json`: whiskydistilleerderijen met land, regio, oprichtingsjaar, eigenaar en foto, uit Wikidata en Wikimedia Commons.
+- `distilleries.json`: 291 whiskydistilleerderijen met land, streek of eiland, oprichtingsjaar en eigenaar, uit Wikidata. Foto's uit Wikimedia Commons volgen.
 - `sp/`: de productfoto's en distilleerderijfoto's, samengevoegd tot sprite sheets.
 - `scripts/`: de scripts waarmee de data is opgehaald en opgeschoond.
 
@@ -27,7 +27,7 @@ Werktitel; merkcheck volgt.
 | Onderdeel | Status |
 | --- | --- |
 | Productdatabase (673 flessen) en foto's | Echt, Open Food Facts |
-| Distilleerderijen en foto's | Echt, Wikidata en Wikimedia Commons |
+| Distilleerderijen | Echt, Wikidata (foto's volgen) |
 | 15 flessen met smaakprofiel en score | Voorbeelddata |
 | Slijterijen, prijzen, veilingwaarden | Voorbeelddata (verzonnen slijterijen) |
 | Leeftijdsverificatie (iDIN/itsme), betaling | Nagebootst |
@@ -71,7 +71,7 @@ curl -sL https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv
 python3 scripts/prod.py
 # 3. Distilleerderijen uit Wikidata
 curl -s -G -H "Accept: application/sparql-results+json" --data-urlencode query@scripts/distilleries.rq https://query.wikidata.org/sparql -o data/raw/r2.json
-python3 scripts/dist.py
+python3 scripts/dist.py          # DRAMSCAN_PHOTOS=0 voor alleen de gegevens
 # 4. Sprite sheets maken
 python3 scripts/sprite.py p && python3 scripts/sprite.py d
 ```

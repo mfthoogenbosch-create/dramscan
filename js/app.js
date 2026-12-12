@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.2.0';
+const VERSION='0.3.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -20,8 +20,11 @@ function spr(r,w,ar,rad=10){
   const x=r.cols>1?r.c/(r.cols-1)*100:0,y=r.rows>1?r.r/(r.rows-1)*100:0;
   return `<span aria-hidden="true" style="display:block;flex:none;width:${w};aspect-ratio:${ar};border-radius:${rad}px;background:var(--card) url('${esc(r.f)}') ${x}% ${y}%/${r.cols*100}% ${r.rows*100}% no-repeat"></span>`;
 }
-const dthumb=d=>d.photo?spr(d.photo,'44px','400/250',8):'<span></span>';
-function distOf(b){if(!DIST.length)return null;const k=norm(b.d+' '+b.n);return DIST.find(d=>{const w=norm(d.name).replace(/ distillery$/,'');return w.length>3&&(' '+k+' ').includes(' '+w+' ')})||null}
+const STILL='<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="var(--card)"/><path d="M14 36h16v-3c0-6-4-9-4-13v-3h3l6-5" fill="none" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 36h20" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round"/><path d="M18 17v3c0 4-4 7-4 13" fill="none" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const dthumb=d=>d.photo?spr(d.photo,'44px','400/250',8):STILL;
+const dkey=d=>d._k??=norm(d.name).replace(/\b(distillery|distilleries|distillerie|destillerie|single malt|whisky|whiskey|scotch|co|ltd)\b/g,' ').replace(/\s+/g,' ').trim();
+const dplace=d=>[d.area,d.region,d.country].filter((v,i,a)=>v&&a.indexOf(v)===i);
+function distOf(b){if(!DIST.length)return null;const k=' '+norm(b.d+' '+b.n)+' ';return DIST.find(d=>{const w=dkey(d);return w.length>3&&k.includes(' '+w+' ')})||null}
 async function loadData(){
   try{
     const [pr,dr]=await Promise.allSettled([fetch('products.json').then(r=>r.json()),fetch('distilleries.json').then(r=>r.json())]);
@@ -148,12 +151,12 @@ V.search=()=>{
   const ql=norm(q);
   const seg=`<div class="seg" role="group" aria-label="Soort" style="margin-bottom:12px"><button data-mode="b" aria-pressed="${mode==='b'}">Flessen (${all().length})</button><button data-mode="d" aria-pressed="${mode==='d'}">Distilleerderijen (${DIST.length})</button></div>`;
   if(mode==='d'){
-    const r=DIST.filter(d=>!ql||norm(d.name+' '+(d.country||'')+' '+(d.region||'')+' '+(d.owner||'')).includes(ql));
+    const r=DIST.filter(d=>!ql||norm(d.name+' '+dplace(d).join(' ')+' '+(d.owner||'')).includes(ql));
     return `<h2 style="font-size:30px;margin-bottom:12px">Zoeken</h2>${seg}
     <input type="search" id="q" placeholder="Distilleerderij, land of eigenaar" value="${esc(q)}" aria-label="Zoeken">
-    <div class="list" style="margin-top:12px">${r.slice(0,more).map(d=>`<button class="item" data-dist="${esc(d.id)}">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${[d.region,d.country].filter(Boolean).map(esc).join(' · ')}</span></div><div class="r">${d.founded?esc(d.founded)+'<small>opgericht</small>':''}</div></button>`).join('')||'<p class="empty">Niets gevonden.</p>'}</div>
+    <div class="list" style="margin-top:12px">${r.slice(0,more).map(d=>`<button class="item" data-dist="${esc(d.id)}">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r">${d.founded?esc(d.founded)+'<small>opgericht</small>':''}</div></button>`).join('')||'<p class="empty">Niets gevonden.</p>'}</div>
     ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
-    <p class="note" style="margin-top:16px">Gegevens: Wikidata (CC0). Foto's: Wikimedia Commons, maker en licentie per foto.</p>`;
+    <p class="note" style="margin-top:16px">Gegevens: Wikidata (CC0). Foto's volgen.</p>`;
   }
   let r=all().filter(b=>!ql||norm(b.n+' '+b.d+' '+b.reg+' '+(b.cask||'')+' '+(b.ean||'')).includes(ql));
   r.sort(sort==='price'?(a,b)=>(low(a)??1e9)-(low(b)??1e9):(a,b)=>(b.sc||0)-(a.sc||0));
@@ -234,7 +237,7 @@ function showBottle(id){
   sheet(`<div class="bhead">${bottle(b,150)}<div><p class="note" style="margin:0">${esc(b.d||'')}${b.custom?' · wacht op moderatie':''}</p><h2>${esc(b.n)}</h2>
    <div class="row" style="margin-top:8px">${b.sc?`<span class="pill">Community ${b.sc}</span>`:''}${m!=null?`<span class="pill ok">${m}% match</span>`:''}${rt?`<span class="pill">Jij: ${rt.score}</span>`:''}</div></div></div>
   <div class="facts"><div><b>${b.age?esc(b.age)+' j':'—'}</b><span>Leeftijd</span></div><div><b>${b.abv?esc(b.abv)+'%':'—'}</b><span>ABV</span></div>${b.prod?`<div><b>${b.ml?esc(b.ml)+' ml':'—'}</b><span>Inhoud</span></div><div><b>${esc(b.reg)}</b><span>Soort</span></div>`:`<div><b>${esc(b.cask||'—')}</b><span>Vat</span></div><div><b>${esc(b.reg||'—')}</b><span>Regio</span></div>`}</div>
-  ${(()=>{const d=distOf(b);return d?`<button class="item" data-dist="${esc(d.id)}" style="margin-bottom:12px">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${[d.region,d.country].filter(Boolean).map(esc).join(' · ')}</span></div><div class="r"><small>Distilleerderij</small></div></button>`:''})()}
+  ${(()=>{const d=distOf(b);return d?`<button class="item" data-dist="${esc(d.id)}" style="margin-bottom:12px">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r"><small>Distilleerderij</small></div></button>`:''})()}
   <div class="row"><button class="btn sm" data-act="rate">${rt?'Beoordeling bewerken':'Beoordelen'}</button>
    <button class="btn sec sm" data-act="wish">${w?'Op wensenlijst ✓':'Op wensenlijst'}</button>
    <button class="btn sec sm" data-act="addcoll">${c?'In collectie ('+c.qty+')':'In collectie'}</button></div>
@@ -291,7 +294,7 @@ function showDist(id){
   sheet(`${d.photo?`${spr(d.photo,'100%','400/250',16)}
   <p class="note" style="margin:4px 0 0">Foto: ${esc(d.photo.by)} · ${esc(d.photo.license)} · <a href="${esc(d.photo.page)}" style="color:inherit">Wikimedia Commons</a></p>`:''}
   <h2 style="font-size:30px;margin:14px 0 4px">${esc(d.name)}</h2>
-  <p class="note" style="margin:0">${[d.region,d.country].filter(Boolean).map(esc).join(' · ')}</p>
+  <p class="note" style="margin:0">${dplace(d).map(esc).join(' · ')}</p>
   <div class="facts" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${esc(d.founded||'—')}</b><span>Opgericht</span></div><div><b style="font-size:15px">${esc(d.owner||'—')}</b><span>Eigenaar</span></div></div>
   <div class="row">${ln(d.site,'Website')}${ln(d.wiki,'Wikipedia')}${ln('https://www.wikidata.org/wiki/'+d.id,'Wikidata')}</div>
   ${bs.length?`<div class="sec-t"><h3>Flessen in de database</h3></div><div class="list">${bs.map(b=>itemRow(b)).join('')}</div>`:''}
