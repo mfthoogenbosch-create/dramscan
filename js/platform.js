@@ -40,5 +40,13 @@ const Platform=(()=>{
     };
     return null;
   }
-  return{storage,recognizer};
+  /* Gedeelde beheerdata (alleen in Claude): db, wie kijkt en of die mag beheren. */
+  async function shared(){
+    const [db,user]=await Promise.all([claudeUse('db'),claudeUse('user')]);
+    if(!db)return null;
+    let uid=null,admin=false;
+    if(user){try{uid=await user.id()}catch(e){}try{admin=!!(await user.canEdit())}catch(e){}}
+    return{db,uid,admin};
+  }
+  return{storage,recognizer,shared};
 })();
