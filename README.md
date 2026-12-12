@@ -1,0 +1,68 @@
+# Dramscan
+
+Prototype van een whisky-app voor de Benelux: scan een etiket, zie de fles, vergelijk prijzen bij slijterijen in de buurt en beheer je collectie met marktwaarde.
+
+Werktitel; merkcheck volgt.
+
+## Wat erin zit
+
+- `index.html`: de complete app (HTML, CSS en JavaScript in één bestand).
+- `products.json`: 673 echte whiskyflessen met barcode, merk, soort, ABV, inhoud en foto, uit Open Food Facts.
+- `distilleries.json`: whiskydistilleerderijen met land, regio, oprichtingsjaar, eigenaar en foto, uit Wikidata en Wikimedia Commons.
+- `sp/`: de productfoto's en distilleerderijfoto's, samengevoegd tot sprite sheets.
+- `scripts/`: de scripts waarmee de data is opgehaald en opgeschoond.
+
+## Functies
+
+- Labelscan met beeldherkenning en barcode-match, top-3 kandidaten, nieuwe fles toevoegen.
+- Fleskaart met smaakprofiel, prijzen bij slijterijen (sorteren op prijs of afstand) en marktwaarde als bandbreedte.
+- Beoordelen met neus, smaak, afdronk en tags; "past bij jou"-match.
+- Wensenlijst met prijsalert, collectie met waarde, Collector-abonnement (demo).
+- Reclameregels: gesponsorde content en aanbiedingen pas na leeftijdsverificatie, maximaal één gesponsord item per scherm, acties boven 25% korting worden verborgen (Alcoholwet).
+- Leeftijdspagina bij de start staat tijdelijk uit (`GATE=false` in `index.html`).
+
+## Wat echt is en wat voorbeelddata
+
+| Onderdeel | Status |
+| --- | --- |
+| Productdatabase (673 flessen) en foto's | Echt, Open Food Facts |
+| Distilleerderijen en foto's | Echt, Wikidata en Wikimedia Commons |
+| 15 flessen met smaakprofiel en score | Voorbeelddata |
+| Slijterijen, prijzen, veilingwaarden | Voorbeelddata (verzonnen slijterijen) |
+| Leeftijdsverificatie (iDIN/itsme), betaling | Nagebootst |
+
+## Draaien
+
+Lokaal: `python3 -m http.server` in deze map en open `http://localhost:8000`.
+
+De app draait volledig in Claude als artifact. Twee onderdelen gebruiken daar het Claude-platform en werken buiten Claude (bijvoorbeeld op GitHub Pages) niet vanzelf:
+
+- **Labelherkenning** (`claude.use('sample')`): buiten Claude is een eigen beeldherkennings-API met sleutel en een kleine backend nodig.
+- **Opslaan in je account** (`claude.use('db')`): buiten Claude valt de app terug op opslag in de browser (localStorage). Voor echte accounts is een backend nodig, bijvoorbeeld Supabase of Firebase.
+
+## Data opnieuw opbouwen
+
+```bash
+mkdir -p data/raw img/p img/d
+# 1. Open Food Facts-export filteren op whisky (ca. 1 GB, wordt gestreamd)
+curl -sL https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz | gunzip | python3 scripts/filt.py
+# 2. Opschonen en productfoto's downloaden
+python3 scripts/prod.py
+# 3. Distilleerderijen uit Wikidata
+curl -s -G -H "Accept: application/sparql-results+json" --data-urlencode query@scripts/distilleries.rq https://query.wikidata.org/sparql -o data/raw/r2.json
+python3 scripts/dist.py
+# 4. Sprite sheets maken
+python3 scripts/sprite.py p && python3 scripts/sprite.py d
+```
+
+Wikimedia beperkt het aantal verzoeken; `dist.py` wacht dan en gaat verder.
+
+## Bronnen en licenties
+
+- **Open Food Facts**: data onder de [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/), foto's onder [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Bron: bijdragers van [Open Food Facts](https://world.openfoodfacts.org). De data is door vrijwilligers ingevoerd en kan fouten bevatten.
+- **Wikidata**: data onder [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- **Wikimedia Commons**: elke foto heeft een eigen maker en licentie (CC BY, CC BY-SA of publiek domein). Die staan per distilleerderij in `distilleries.json` en worden in de app onder de foto getoond.
+
+Productfoto's van fabrikanten zelf zijn bewust niet gebruikt: die vallen onder auteursrecht en vragen toestemming, bijvoorbeeld via de perskits van merken.
+
+De code van de app zelf heeft nog geen licentie gekregen.
