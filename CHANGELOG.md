@@ -5,6 +5,15 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
+### Toegevoegd
+- iPad- en tabletindeling (vanaf 768 px): zijbalk met grote knoppen en een opvallende Scan-knop bovenaan, bredere inhoud, flessenlijsten in twee kolommen (vanaf 1000 px) en vensters in het midden van het scherm.
+
+### Gewijzigd
+- Duidelijkere knoppen op de telefoon: grote Scan- en Zoek-knop op het startscherm, drie grote actieknoppen met icoon bij een fles (Beoordelen, Wensenlijst, Collectie) die laten zien of de fles al bewaard is, en Opslaan/Annuleren in een vaste balk onderaan formulieren.
+- Grotere aanraakvlakken voor tabbalk, sorteerknoppen, smaaktags en sluitknop.
+
 ## [0.5.0] - 2026-12-13
 
 ### Toegevoegd
@@ -59,7 +68,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.2.0...v0.3.0

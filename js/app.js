@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.5.0';
+const VERSION='0.6.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -151,8 +151,8 @@ V.scan=()=>{
   const rec=S.recent.map(get).filter(Boolean).slice(0,6);
   return `<section class="hero"><span class="glass"></span>
     <div><h2>Wat staat er in de schap?</h2><p>Fotografeer het etiket. Je ziet de fles, de score en waar hij bij jou in de buurt het goedkoopst is.</p>
-    <div class="row"><button class="btn" data-act="pick">${ICON.scan.replace('<svg','<svg width="22" height="22"')}Scan etiket</button></div></div>
-    <div style="text-align:center">${bottle(CAT[0],170)}</div>
+    <div class="row"><button class="btn lg" data-act="pick">${ICON.scan.replace('<svg','<svg width="24" height="24"')}Scan etiket</button><button class="btn ghost lg" data-tab="search">${ICON.search.replace('<svg','<svg width="22" height="22"')}Zoek op naam</button></div></div>
+    <div class="hb" style="text-align:center">${bottle(CAT[0],170)}</div>
   </section>
   ${body}
   ${scanAvail===false?'<p class="note">Fotoherkenning is in deze weergave niet beschikbaar. Probeer een voorbeeld hieronder of gebruik Zoeken.</p>':''}
@@ -214,7 +214,7 @@ V.me=()=>{
   const nR=Object.keys(S.ratings).length;
   return `<h2 class="lt">Profiel</h2>
   <div class="me"><div class="av">${ICON.me}</div><div><b>Jouw Dramscan</b><span>${dbReady?'Opgeslagen in je account':'Opgeslagen in deze browser'} · ${S.collector?'Collector':'Gratis'}</span></div></div>
-  <div class="list">
+  <div class="list set">
    <div class="item"><span class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Leeftijd</b><span>${S.verified?'Geverifieerd 18+ (demo-verificatie)':'18+ opgegeven, niet geverifieerd'}</span></div>
    ${S.verified?'<span class="pill ok">Geverifieerd</span>':'<button class="btn sm" data-act="verify">Verifieer</button>'}</div>
    <div class="item"><span class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span><div><b>Abonnement</b><span>${S.collector?'Collector (demo)':'Gratis'}</span></div>
@@ -256,9 +256,9 @@ function showBottle(id){
    <div class="row" style="margin-top:8px">${b.sc?`<span class="pill">Community ${b.sc}</span>`:''}${m!=null?`<span class="pill ok">${m}% match</span>`:''}${rt?`<span class="pill">Jij: ${rt.score}</span>`:''}</div></div></div>
   <div class="facts"><div><b>${b.age?esc(b.age)+' j':'—'}</b><span>Leeftijd</span></div><div><b>${b.abv?esc(b.abv)+'%':'—'}</b><span>ABV</span></div>${b.prod?`<div><b>${b.ml?esc(b.ml)+' ml':'—'}</b><span>Inhoud</span></div><div><b>${esc(b.reg)}</b><span>Soort</span></div>`:`<div><b>${esc(b.cask||'—')}</b><span>Vat</span></div><div><b>${esc(b.reg||'—')}</b><span>Regio</span></div>`}</div>
   ${(()=>{const d=distOf(b);return d?`<button class="item" data-dist="${esc(d.id)}" style="margin-bottom:12px">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r"><small>Distilleerderij</small></div></button>`:''})()}
-  <div class="row"><button class="btn sm" data-act="rate">${rt?'Beoordeling bewerken':'Beoordelen'}</button>
-   <button class="btn sec sm" data-act="wish">${w?'Op wensenlijst ✓':'Op wensenlijst'}</button>
-   <button class="btn sec sm" data-act="addcoll">${c?'In collectie ('+c.qty+')':'In collectie'}</button></div>
+  <div class="acts"><button class="btn" data-act="rate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg><span>${rt?'Jouw score: '+rt.score:'Beoordelen'}</span></button>
+   <button class="btn sec${w?' on':''}" data-act="wish" aria-pressed="${!!w}">${ICON.wish}<span>${w?'Op wensenlijst':'Wensenlijst'}</span></button>
+   <button class="btn sec${c?' on':''}" data-act="addcoll" aria-pressed="${!!c}">${ICON.coll}<span>${c?'In collectie ('+c.qty+')':'Collectie'}</span></button></div>
   ${b.t?`<div class="sec-t"><h3>Smaakprofiel</h3></div><div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><div class="bar"><i style="width:${b.t[i]/5*100}%"></i></div></div>`).join('')}</div>`:''}
   <div class="sec-t"><h3>Bij jou in de buurt</h3><div class="seg" role="group" aria-label="Sorteer prijzen"><button data-ps="price" aria-pressed="${psort==='price'}">Prijs</button><button data-ps="km" aria-pressed="${psort==='km'}">Afstand</button></div></div>
   ${ps.length?`<div class="list">${ps.map(x=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(x.s.n)}</b><span>${esc(x.s.c)} · ${String(x.s.km).replace('.',',')} km · ${x.stock}</span>${x.tag?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
@@ -277,7 +277,7 @@ function showRate(id){
   <label class="f" for="rp">Smaak</label><input type="text" id="rp" value="${esc(r.pal||'')}">
   <label class="f" for="rf">Afdronk</label><input type="text" id="rf" value="${esc(r.fin||'')}">
   <label class="f">Smaaktags</label><div class="chips" id="rt">${TAGS.map(t=>`<button data-tag="${t}" aria-pressed="${(r.tags||[]).includes(t)}">${t}</button>`).join('')}</div>
-  <div class="row" style="margin-top:18px"><button class="btn" data-act="saverate">Opslaan</button><button class="btn sec" data-act="back">Annuleren</button>${S.ratings[id]?'<button class="btn sec" data-act="delrate">Verwijderen</button>':''}</div>`);
+  <div class="formbar"><button class="btn" data-act="saverate">Opslaan</button><button class="btn sec" data-act="back">Annuleren</button>${S.ratings[id]?'<button class="btn sec" data-act="delrate">Verwijderen</button>':''}</div>`);
   $('#rs').oninput=e=>$('#rsv').textContent=e.target.value;
 }
 function showColl(id){
@@ -287,13 +287,13 @@ function showColl(id){
   <label class="f" for="cp">Aankoopprijs per fles (€)</label><input type="number" id="cp" min="0" step="0.01" value="${esc(c.paid)}" inputmode="decimal">
   <label class="f" for="cl">Locatie</label><input type="text" id="cl" value="${esc(c.loc||'')}" placeholder="Bijv. kast woonkamer">
   <label class="f" for="co">Status</label><select id="co"><option value="0" ${!c.open?'selected':''}>Dicht</option><option value="1" ${c.open?'selected':''}>Open</option></select>
-  <div class="row" style="margin-top:18px"><button class="btn" data-act="savecoll">Opslaan</button><button class="btn sec" data-act="back">Annuleren</button>${S.coll[id]?'<button class="btn sec" data-act="delcoll">Uit collectie</button>':''}</div>`);
+  <div class="formbar"><button class="btn" data-act="savecoll">Opslaan</button><button class="btn sec" data-act="back">Annuleren</button>${S.coll[id]?'<button class="btn sec" data-act="delcoll">Uit collectie</button>':''}</div>`);
 }
 function showWish(id){
   const b=get(id),w=S.wish[id],l=low(b);
   sheet(`<h2 style="font-size:26px;margin-bottom:4px">Wensenlijst</h2><p class="note" style="margin:0">${esc(b.n)}${l?' · nu v.a. '+eur(l):''}</p>
   <label class="f" for="wa">Melding als de prijs zakt onder (€)</label><input type="number" id="wa" min="0" value="${w?.alert??(l?Math.floor(l*0.9):'')}" inputmode="decimal">
-  <div class="row" style="margin-top:18px"><button class="btn" data-act="savewish">Bewaren</button><button class="btn sec" data-act="back">Annuleren</button>${w?'<button class="btn sec" data-act="delwish">Verwijderen</button>':''}</div>`);
+  <div class="formbar"><button class="btn" data-act="savewish">Bewaren</button><button class="btn sec" data-act="back">Annuleren</button>${w?'<button class="btn sec" data-act="delwish">Verwijderen</button>':''}</div>`);
 }
 function showNew(g){
   g=g||{};
@@ -303,7 +303,7 @@ function showNew(g){
   <label class="f" for="nr">Regio of land</label><input type="text" id="nr" value="${esc(g.region||'')}">
   <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f" for="na">Leeftijd</label><input type="number" id="na" value="${esc(g.age||'')}"></div><div><label class="f" for="nb">ABV %</label><input type="number" step="0.1" id="nb" value="${esc(g.abv||'')}"></div></div>
   <label class="f" for="nc">Vat</label><input type="text" id="nc" value="${esc(g.cask||'')}">
-  <div class="row" style="margin-top:18px"><button class="btn" data-act="savenew">Toevoegen</button><button class="btn sec" data-act="close">Annuleren</button></div>`);
+  <div class="formbar"><button class="btn" data-act="savenew">Toevoegen</button><button class="btn sec" data-act="close">Annuleren</button></div>`);
 }
 function showDist(id){
   const d=DIST.find(x=>x.id===id);if(!d)return;
