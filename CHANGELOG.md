@@ -5,6 +5,12 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-13
+
+### Gewijzigd
+- Distilleerderijfoto's staan nu in 9 vellen van 4×4 tegels (`t/d/s0.webp` …) in plaats van één bestand per foto: het artifact mag maximaal 512 bestanden hebben, en 136 losse tegels pasten daar niet meer in. 0.30.0 is daarom niet in het artifact verschenen.
+- 139 foto's (3 meer na een nieuwe downloadronde).
+
 ## [0.30.0] - 2026-12-13
 
 ### Toegevoegd
@@ -288,7 +294,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.1...HEAD
+[0.30.1]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.27.0...v0.28.0
