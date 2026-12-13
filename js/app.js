@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.12.0';
+const VERSION='0.13.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -186,6 +186,34 @@ V.scan=()=>{
   <p class="note" style="margin-top:20px">Prototype. Prijzen, slijterijen, scores en waarden zijn voorbeelddata.</p>`;
 };
 let q='',sort='score',mode='b',more=60;
+/* search filters */
+const F={reg:null,age:null,price:null,stock:false};
+const gkey=r=>{const n=norm(r||'');return /ier/.test(n)?'Ierland':/japan/.test(n)?'Japan':/blend/.test(n)?'Blend':r||''};
+const AGES=[[10,'10 jaar en ouder'],[12,'12 jaar en ouder'],[15,'15 jaar en ouder'],[18,'18 jaar en ouder']];
+const PRICES=[['lo','Tot € 40',0,40],['mid','€ 40 – € 80',40,80],['hi','Vanaf € 80',80,1e9]];
+function fpass(b,skip){
+  if(skip!=='reg'&&F.reg&&gkey(b.reg)!==F.reg)return false;
+  if(skip!=='age'&&F.age&&!((+b.age||0)>=F.age))return false;
+  if(skip!=='price'&&F.price){const P=PRICES.find(x=>x[0]===F.price),l=low(b);if(l==null||l<P[2]||l>=P[3])return false}
+  if(skip!=='stock'&&F.stock&&low(b)==null)return false;
+  return true;
+}
+const FICON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function fbar(){
+  const lab={reg:F.reg||'Soort',age:F.age?F.age+'+ jaar':'Leeftijd',price:F.price?PRICES.find(x=>x[0]===F.price)[1]:'Prijs'};
+  return `<div class="fbar" role="group" aria-label="Filters"><button class="chip${F.stock?' on':''}" data-act="fstock" aria-pressed="${F.stock}">Op voorraad</button>${['reg','age','price'].map(k=>`<button class="chip${F[k]?' on':''}" data-act="fopen" data-f="${k}">${esc(lab[k])}${FICON}</button>`).join('')}</div>`;
+}
+function fsheet(k){
+  const base=all().filter(b=>fpass(b,k)&&(!q||norm(b.n+' '+b.d+' '+b.reg).includes(norm(q))));
+  let opts;
+  if(k==='reg'){const c={};base.forEach(b=>{const g=gkey(b.reg);if(g)c[g]=(c[g]||0)+1});opts=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([g,n])=>[g,g,n])}
+  if(k==='age')opts=AGES.map(([a,l])=>[a,l,base.filter(b=>(+b.age||0)>=a).length]);
+  if(k==='price')opts=PRICES.map(([id,l,a,z])=>[id,l,base.filter(b=>{const v=low(b);return v!=null&&v>=a&&v<z}).length]);
+  const title={reg:'Soort of regio',age:'Leeftijd',price:'Prijs in de buurt'}[k];
+  sheet(`<h2 class="lt" style="font-size:30px">${title}</h2><div class="opts">
+   <button class="opt${F[k]==null?' on':''}" data-act="fset" data-f="${k}" data-v=""><span>Alles</span><small>${base.length}</small></button>
+   ${opts.map(([v,l,n])=>`<button class="opt${String(F[k])===String(v)?' on':''}" data-act="fset" data-f="${k}" data-v="${esc(v)}" ${n?'':'disabled'}><span>${esc(l)}</span><small>${n}</small></button>`).join('')}</div>`);
+}
 V.search=()=>{
   const ql=norm(q);
   const seg=`<div class="seg" role="group" aria-label="Soort" style="margin-bottom:12px"><button data-mode="b" aria-pressed="${mode==='b'}">Flessen (${all().length})</button><button data-mode="d" aria-pressed="${mode==='d'}">Distilleerderijen (${DIST.length})</button></div>`;
@@ -197,16 +225,18 @@ V.search=()=>{
     ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
     <p class="note" style="margin-top:16px">Gegevens: Wikidata (CC0). Foto's volgen.</p>`;
   }
-  let r=all().filter(b=>!ql||norm(b.n+' '+b.d+' '+b.reg+' '+(b.cask||'')+' '+(b.ean||'')).includes(ql));
+  let r=all().filter(b=>(!ql||norm(b.n+' '+b.d+' '+b.reg+' '+(b.cask||'')+' '+(b.ean||'')).includes(ql))&&fpass(b));
+  const nf=(F.reg?1:0)+(F.age?1:0)+(F.price?1:0)+(F.stock?1:0);
   r.sort(sort==='price'?(a,b)=>(low(a)??1e9)-(low(b)??1e9):(a,b)=>(b.sc||0)-(a.sc||0));
   const spId=LIVE?.sponsor?(LIVE.sponsor.active?LIVE.sponsor.product:null):(liveShops()?null:SPONSOR.b);
   const sp=S.verified&&!ql&&spId?get(spId):null;
   return `<h2 class="lt">Zoeken</h2>${seg}
   <input type="search" id="q" placeholder="Fles, merk, soort of barcode" value="${esc(q)}" aria-label="Zoeken">
-  <div class="row" style="margin:12px 0"><div class="seg" role="group" aria-label="Sorteren">
-    <button data-sort="score" aria-pressed="${sort==='score'}">Hoogste score</button><button data-sort="price" aria-pressed="${sort==='price'}">Laagste prijs</button></div></div>
+  ${fbar()}
+  <div class="rbar"><span><b>${r.length}</b> fles${r.length===1?'':'sen'}${nf?` · <button class="link" data-act="fclear">Filters wissen</button>`:''}</span><div class="seg" role="group" aria-label="Sorteren">
+    <button data-sort="score" aria-pressed="${sort==='score'}">Score</button><button data-sort="price" aria-pressed="${sort==='price'}">Prijs</button></div></div>
   ${sp?`<div style="margin-bottom:8px">${itemRow(sp,'<span class="pill sp">Gesponsord</span>')}</div>`:''}
-  <div class="list" id="res">${r.slice(0,more).map(b=>itemRow(b,(b.sc?ring(b.sc,38):'')+'<small>'+(low(b)?'v.a. '+eur(low(b)):'')+'</small>')).join('')||'<p class="empty">Niets gevonden.</p>'}</div>
+  <div class="list" id="res">${r.slice(0,more).map(b=>itemRow(b,(b.sc?ring(b.sc,38):'')+'<small>'+(low(b)?'v.a. '+eur(low(b)):'')+'</small>')).join('')||`<div class="empty"><p><b>Geen flessen gevonden</b>Probeer een andere zoekterm${nf?' of minder filters':''}.</p>${nf?'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sec" data-act="fclear">Filters wissen</button></div>':''}</div>`}</div>
   ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
   ${dataState==='loading'?'<p class="note">Productdatabase laden…</p>':''}
   <p class="note" style="margin-top:16px">${PROD.length} flessen uit Open Food Facts (ODbL; foto's CC BY-SA). ${S.verified?'Eén gesponsorde fles per scherm, altijd gelabeld. Scores worden er nooit door beïnvloed.':'Je ziet geen reclame: je leeftijd is nog niet geverifieerd.'}</p>`;
@@ -437,8 +467,12 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act,id=open;
   switch(a){
    case 'more':more+=60;render();break;
-   case 'region':q=t.dataset.r;mode='b';sort='score';more=60;tab='search';render();scrollTo(0,0);break;
-   case 'topall':q='';mode='b';sort='score';more=60;tab='search';render();scrollTo(0,0);break;
+   case 'fstock':F.stock=!F.stock;more=60;render();break;
+   case 'fopen':fsheet(t.dataset.f);break;
+   case 'fset':{const k=t.dataset.f,v=t.dataset.v;F[k]=v===''?null:k==='age'?+v:v;more=60;closeSheet();render();break}
+   case 'fclear':F.reg=F.age=F.price=null;F.stock=false;more=60;render();break;
+   case 'region':q='';F.age=F.price=null;F.stock=false;F.reg=gkey(t.dataset.r);mode='b';sort='score';more=60;tab='search';render();scrollTo(0,0);break;
+   case 'topall':q='';F.reg=F.age=F.price=null;F.stock=false;mode='b';sort='score';more=60;tab='search';render();scrollTo(0,0);break;
    case 'pick':$('#file').click();break;
    case 'close':closeSheet();break;
    case 'back':showBottle(id);break;
