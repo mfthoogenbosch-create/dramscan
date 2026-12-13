@@ -106,6 +106,8 @@ curl -sL https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv
 python3 scripts/prod.py
 # 2b. Opschonen: geen-whisky eruit, merken en namen recht, zelfde fles in andere inhoud samenvoegen
 python3 scripts/clean.py
+# 2c. Aanvullen via de Open Food Facts-API: landen, winkels, alcoholpercentage (cache in data/raw/off)
+python3 scripts/enrich.py
 # 3. Distilleerderijen uit Wikidata
 curl -s -G -H "Accept: application/sparql-results+json" --data-urlencode query@scripts/distilleries.rq https://query.wikidata.org/sparql -o data/raw/r2.json
 python3 scripts/dist.py          # DRAMSCAN_PHOTOS=0 voor alleen de gegevens

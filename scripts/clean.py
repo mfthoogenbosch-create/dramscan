@@ -198,7 +198,18 @@ REGION = {
   'Ierland': ['Jameson', 'Bushmills', 'Paddy', 'Tullamore Dew', 'Redbreast', 'Teeling', 'Connemara', 'Kilbeggan', 'Lambay',
               "Writers' Tears", 'Powers', 'Tyrconnell', 'Dundalgan', 'The Sexton'],
   'Japan': ['Nikka', 'Suntory', 'Yamazaki', 'Hakushu', 'Hibiki', 'Togouchi', 'Akashi', 'Fuji', 'Kirin', 'Kikori', 'Kaiji'],
+  'Blend': ['Johnnie Walker', 'Chivas Regal', "Ballantine's", "Dewar's", 'Label 5', 'Monkey Shoulder', 'Cutty Sark', 'J&B',
+            'Vat 69', 'Whyte & Mackay', 'William Peel', "Sir Edward's", "Grant's", 'The Famous Grouse', "Teacher's", "Bell's",
+            'Clan Campbell', 'Passport', '100 Pipers', 'Black & White', 'White Horse', 'Haig', 'Highland Queen', 'Scottish Leader',
+            'Grand Macnish', "Mackinlay's", 'Old Parr', 'Long John', 'Hankey Bannister', 'Compass Box', "William Lawson's"],
+  'Amerika': ["Jack Daniel's", 'Jim Beam', 'Woodford Reserve', 'Sazerac Rye', "Maker's Mark", 'Makers', 'Four Roses', 'Bulleit',
+              'Wild Turkey', 'Buffalo Trace', 'Knob Creek', 'Evan Williams'],
+  'Canada': ['Canadian Club', 'Crown Royal', 'Canadian Special Old', 'Coureur des bois'],
+  'India': ['Paul John', 'Royal Challenge', "McDOWELL'S", 'Amrut'],
+  'Taiwan': ['Kavalan'],
+  'Frankrijk': ['Armorik', 'Le Breuil', 'Warenghem', 'Ninkasi', 'Rozelieures'],
 }
+REGION['Highland'] += ['Adnamurchan', 'Ardnamurchan']; REGION['Ierland'] += ['West cork', 'West Cork']
 BRAND_REGION = {b: r for r, bs in REGION.items() for b in bs}
 TYPE_REGION = {'Ierse whiskey': 'Ierland', 'Japans': 'Japan', 'Bourbon': 'Amerika', 'Tennessee': 'Amerika', 'Rye': 'Amerika'}
 NAME_REGION = [(r'\bislay\b', 'Islay'), (r'\bspeyside\b', 'Speyside'), (r'\birish\b', 'Ierland'), (r'\bjapan', 'Japan'),
