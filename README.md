@@ -112,6 +112,10 @@ python3 scripts/tiles.py
 
 Wikimedia beperkt het aantal verzoeken; `dist.py` wacht dan en gaat verder.
 
+## Testen op iPhone en iPad
+
+Zie [docs/TESTPLAN.md](docs/TESTPLAN.md): een afvinklijst van ongeveer 30 minuten per toestel, met een meldformulier voor gevonden fouten.
+
 ## Versiebeheer
 
 - `main` bevat altijd een werkende versie.
