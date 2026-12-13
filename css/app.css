@@ -322,6 +322,9 @@ main>.sec-t:first-child{margin-top:4px}
 .notes label{font-size:14px;font-weight:600;color:var(--mut);margin-top:4px}
 .notes input{background:var(--bg)}
 
+.fine{font-size:12px;color:var(--mut);text-align:center;margin:10px 0 0}
+.about .abl{list-style:none;margin:6px 0 4px;padding-bottom:16px!important;padding:0;display:grid;gap:10px;font-size:14px;color:var(--mut)}
+.about .abl b{display:block;color:var(--ink);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}
