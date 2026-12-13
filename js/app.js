@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.15.0';
+const VERSION='0.16.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -183,8 +183,7 @@ V.scan=()=>{
   <div class="car">${CAT.slice().sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,8).map(card).join('')}</div>
   <div class="sec-t"><h3>${rec.length?'Recent gescand':'Probeer een voorbeeld'}</h3></div>
   ${rec.length?`<div class="list">${rec.map(b=>itemRow(b,low(b)?eur(low(b))+'<small>laagste</small>':'')).join('')}</div>`:
-   `<div class="hrow">${[CAT[2],CAT[6],CAT[12]].map(b=>`<button data-open="${b.id}" data-rec="1">${bottle(b,104,true)}${esc(b.n)}</button>`).join('')}</div>`}
-  <p class="note" style="margin-top:20px">Prototype. Prijzen, slijterijen, scores en waarden zijn voorbeelddata.</p>`;
+   `<div class="hrow">${[CAT[2],CAT[6],CAT[12]].map(b=>`<button data-open="${b.id}" data-rec="1">${bottle(b,104,true)}${esc(b.n)}</button>`).join('')}</div>`}`;
 };
 let q='',sort='score',mode='b',more=60;
 /* search filters */
@@ -273,16 +272,19 @@ V.me=()=>{
   <div class="me"><div class="av">${ICON.me}</div><div><b>Jouw Dramscan</b><span>${dbReady?'Opgeslagen in je account':'Opgeslagen in deze browser'} · ${S.collector?'Collector':'Gratis'}</span></div></div>
   <div class="stats"><button data-tab="wish"><b>${Object.keys(S.wish).length}</b><span>Wensenlijst</span></button><button data-tab="coll"><b>${Object.values(S.coll).reduce((n,v)=>n+(v.qty||1),0)}</b><span>In collectie</span></button><div><b>${nR}</b><span>Beoordeeld</span></div></div>
   <div class="list set">
-   <div class="item"><span class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Leeftijd</b><span>${S.verified?'Geverifieerd 18+ (demo-verificatie)':'18+ opgegeven, niet geverifieerd'}</span></div>
+   <div class="item"><span class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Leeftijd</b><span>${S.verified?'Geverifieerd 18+':'18+ opgegeven, niet geverifieerd'}</span></div>
    ${S.verified?'<span class="pill ok">Geverifieerd</span>':'<button class="btn sm" data-act="verify">Verifieer</button>'}</div>
-   <div class="item"><span class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span><div><b>Abonnement</b><span>${S.collector?'Collector (demo)':'Gratis'}</span></div>
+   <div class="item"><span class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span><div><b>Abonnement</b><span>${S.collector?'Collector':'Gratis'}</span></div>
    <button class="btn sec sm" data-act="collector">${S.collector?'Beheren':'Collector'}</button></div>
    <div class="item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8l-1 6a3 3 0 0 1-6 0Z"/><path d="M12 12v6M8 21h8"/></svg></span><div><b>Beoordelingen</b><span>${nR} fles${nR===1?'':'sen'} beoordeeld</span></div><span></span></div>
    ${SH?.admin?'<a class="item" href="admin.html"><span class="ic s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><div><b>Beheeromgeving</b><span>Slijterijen, prijzen en inzendingen</span></div><span></span></a>':''}
   </div>
   ${smaak()}
-  <details class="about"><summary>Over deze app</summary><p class="note">Labelscan werkt echt via beeldherkenning en zoekt ook op barcode. Productdatabase: ${PROD.length} echte flessen met foto uit Open Food Facts en ${DIST.length} distilleerderijen uit Wikidata. De 15 voorbeeldflessen met smaakprofiel, scores en veilingwaarden zijn voorbeelddata. Slijterijen en prijzen: ${liveShops()?'uit de beheeromgeving':'voorbeelddata, tot ze in de beheeromgeving zijn ingevoerd'}. Verificatie en betaling zijn nagebootst. Je gegevens worden in je account bewaard als dat beschikbaar is, anders in deze browser.</p>
-  </details>
+  <details class="about"><summary>Over deze proefversie</summary><ul class="abl">
+   <li><b>Echt</b>Labelscan met beeldherkenning en barcode; ${PROD.length} flessen uit Open Food Facts; ${DIST.length} distilleerderijen uit Wikidata.</li>
+   <li><b>Voorbeeld</b>De 15 uitgelichte flessen (smaak, scores, veilingwaarde)${liveShops()?'':', en slijterijen en prijzen tot ze in beheer zijn ingevoerd'}.</li>
+   <li><b>Nagebootst</b>Leeftijdsverificatie en betaling voor Collector.</li>
+   <li><b>Opslag</b>In je account als dat kan, anders in deze browser.</li></ul></details>
   <button class="btn danger" data-act="reset" style="width:100%;margin-top:16px">Alles wissen</button>
   <p class="note" style="text-align:center;margin-top:12px">Dramscan versie ${VERSION}</p>`;
 };
@@ -325,7 +327,7 @@ function showBottle(id){
   ${b.val?`<div class="sec-t"><h3>Marktwaarde</h3></div><div class="bigv"><b>${eur(b.val[0])} – ${eur(b.val[1])}</b><span>${b.val[2]} verkopen op veilingen · laatste: ${esc(b.val[3])}</span></div>`:
    `<div class="sec-t"><h3>Marktwaarde</h3></div><p class="note">Geen betrouwbare waarde: te weinig recente veilingverkopen van deze botteling.</p>`}
   ${rt&&(rt.nose||rt.pal||rt.fin)?`<div class="sec-t"><h3>Jouw notities</h3></div><p style="margin:0">${[rt.nose&&'Neus: '+esc(rt.nose),rt.pal&&'Smaak: '+esc(rt.pal),rt.fin&&'Afdronk: '+esc(rt.fin)].filter(Boolean).join('<br>')}</p>`:''}
-  ${b.prod?`<p class="note" style="margin-top:20px">Barcode ${esc(b.ean)}. Foto en gegevens: bijdragers van <a href="${esc(b.src)}" style="color:inherit">Open Food Facts</a> (foto CC BY-SA 3.0, data ODbL); door vrijwilligers ingevoerd, kan fouten bevatten. Prijzen ontbreken nog: die komen via slijterijen.</p>`:'<p class="note" style="margin-top:20px">Prijzen, slijterijen en waarden zijn voorbeelddata.</p>'}`);
+  ${b.prod?`<p class="note" style="margin-top:20px">Barcode ${esc(b.ean)}. Foto en gegevens: bijdragers van <a href="${esc(b.src)}" style="color:inherit">Open Food Facts</a> (foto CC BY-SA 3.0, data ODbL); door vrijwilligers ingevoerd, kan fouten bevatten. Prijzen ontbreken nog: die komen via slijterijen.</p>`:''}`);
 }
 const WORD=v=>v>=95?'Uitzonderlijk':v>=90?'Uitstekend':v>=85?'Erg goed':v>=80?'Goed':v>=70?'Redelijk':v>=60?'Matig':'Niet voor mij';
 function showRate(id){
@@ -388,14 +390,16 @@ function showDist(id){
 function showCollector(){
   sheet(`<h2 style="font-size:28px;margin-bottom:8px">Dramscan Collector</h2><p>Zekerheid over de waarde van je collectie.</p>
   <div class="list">${['Onbeperkte collectie en wensenlijst','Volledige marktwaarde met prijshistorie','Veilingvolger: melding bij nieuwe kavels en hamerprijzen','Verzekeringsrapport (PDF) met waarde en foto\'s','Vatenregister','Geen reclame'].map(t=>`<div class="item" style="grid-template-columns:minmax(0,1fr)"><b>${t}</b></div>`).join('')}</div>
-  <div class="bigv" style="margin-top:12px"><b>€ 4,99 / maand</b><span>of € 49 per jaar · prijs is een aanname om te testen</span></div>
-  <button class="btn" data-act="togglecoll" style="width:100%">${S.collector?'Collector uitzetten (demo)':'Probeer Collector (demo, geen betaling)'}</button>`);
+  <div class="bigv" style="margin-top:12px"><b>€ 4,99 / maand</b><span>of € 49 per jaar</span></div>
+  <button class="btn" data-act="togglecoll" style="width:100%">${S.collector?'Collector uitzetten':'Probeer Collector'}</button>
+  <p class="fine">Proefversie: er wordt niets afgerekend.</p>`);
 }
 function showVerify(){
   sheet(`<h2 style="font-size:28px;margin-bottom:8px">Leeftijd verifiëren</h2>
   <p>Na verificatie zie je aanbiedingen van slijterijen en gesponsorde flessen. Zonder verificatie werkt de app gewoon, zonder reclame.</p>
   <p class="note">In de echte app gaat dit via iDIN (NL) of itsme (BE). We bewaren alleen “18+ ja/nee”, geen kopie van je ID.</p>
-  <button class="btn" data-act="doverify" style="width:100%">Verifieer (demo)</button>`);
+  <button class="btn" data-act="doverify" style="width:100%">Verifieer</button>
+  <p class="fine">Proefversie: de verificatie wordt nagebootst.</p>`);
 }
 
 /* ---------- scan ---------- */
@@ -524,9 +528,9 @@ document.addEventListener('click',e=>{
    case 'copycoll':{const lines=Object.entries(S.coll).map(([i,v])=>{const b=get(i);return b?`${v.qty}× ${b.n}${v.paid?' (aankoop '+eur(v.paid)+')':''}${b.val?' — waarde '+eur(b.val[0])+'–'+eur(b.val[1]):''}`:''}).filter(Boolean).join('\n');
      navigator.clipboard?.writeText('Mijn whiskycollectie\n'+lines).then(()=>toast('Overzicht gekopieerd'),()=>toast('Kopiëren lukte niet'));break}
    case 'collector':showCollector();break;
-   case 'togglecoll':S.collector=!S.collector;save();closeSheet();render();toast(S.collector?'Collector staat aan (demo)':'Terug naar gratis');break;
+   case 'togglecoll':S.collector=!S.collector;save();closeSheet();render();toast(S.collector?'Collector staat aan':'Terug naar gratis');break;
    case 'verify':showVerify();break;
-   case 'doverify':S.verified=true;save();closeSheet();render();toast('Geverifieerd als 18+ (demo)');break;
+   case 'doverify':S.verified=true;save();closeSheet();render();toast('Geverifieerd als 18+');break;
    case 'reset':S={dob:S.dob,intro:true,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};save();render();toast('Alles gewist');break;
   }
 });

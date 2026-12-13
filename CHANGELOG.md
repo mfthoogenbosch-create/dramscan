@@ -5,6 +5,13 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-13
+
+### Gewijzigd
+- Minder prototype-teksten in beeld: geen "voorbeelddata"-regels meer onder de startpagina en flessen, geen "(demo)" in knoppen en meldingen.
+- Alles over wat echt, voorbeeld of nagebootst is staat nu op één plek: Profiel → "Over deze proefversie", als korte lijst.
+- Collector en verificatie tonen één bescheiden regel dat er niets wordt afgerekend of dat de verificatie wordt nagebootst.
+
 ## [0.15.0] - 2026-12-13
 
 ### Toegevoegd
@@ -143,7 +150,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.12.0...v0.13.0
