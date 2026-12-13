@@ -21,6 +21,7 @@ Werktitel; merkcheck volgt.
 ## Functies
 
 - Labelscan met beeldherkenning en barcode-match, top-3 kandidaten, nieuwe fles toevoegen.
+- Barcode scannen met de camera of van een foto, op het toestel zelf en dus ook offline (`js/barcode.js`: BarcodeDetector als de browser die heeft, anders een eigen EAN-13/UPC-A/EAN-8-decoder).
 - Fleskaart met smaakprofiel, prijzen bij slijterijen (sorteren op prijs of afstand) en marktwaarde als bandbreedte.
 - Beoordelen met neus, smaak, afdronk en tags; "past bij jou"-match.
 - Wensenlijst met prijsalert, collectie met waarde, Collector-abonnement (demo).
@@ -124,7 +125,7 @@ Wikimedia beperkt het aantal verzoeken. `dist_photos.py` slaat een foto over als
 ```bash
 npm install          # eenmalig: Playwright en axe-core
 npx playwright install chromium   # eenmalig, als er nog geen Chromium is
-npm run test:data    # gegevens: unieke barcodes, foto's aanwezig, alcoholpercentage
+npm run test:data    # gegevens (unieke barcodes, foto's, alcoholpercentage) en de barcodedecoder
 npm test             # app, beheer, offline, toegankelijkheid (licht en donker), beveiliging
 ```
 

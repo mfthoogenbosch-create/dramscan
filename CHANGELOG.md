@@ -5,6 +5,17 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-13
+
+### Toegevoegd
+- Barcode scannen met de camera ("Of scan de barcode" op het scanscherm). Werkt op het toestel zelf en dus ook offline: de app gebruikt de BarcodeDetector van de browser als die er is (Chrome op Android), en anders een eigen decoder in `js/barcode.js` (EAN-13, UPC-A en EAN-8, met controle van het controlecijfer). Geen camera of geen toestemming: kies een foto van de barcode.
+- Elke foto bij "Scan etiket" wordt eerst op een barcode gecontroleerd. Staat de fles in de database, dan opent hij meteen, zonder etiketherkenning (sneller en zonder kosten).
+- Onbekende barcode: melding "Deze barcode kennen we nog niet"; een fles die je dan toevoegt, bewaart de barcode, zodat hij de volgende keer direct gevonden wordt.
+- Tests: decoder op gemaakte beelden (klein, ruis, onscherp, scheef, rechtop; geen valse treffers in ruis) en in de browser (foto, live camera met nagemaakt beeld, andere inhoud, onbekende barcode, geen toestemming). Toegankelijkheidscontrole ook op het barcodescherm en distilleerderijen.
+
+### Gerepareerd
+- Een barcode die de etiketherkenning las, vond geen voorbeeldflessen meer sinds 0.27.0 (zoals Lagavulin 16): er werd alleen in de productlijst gezocht. Alle barcodes gaan nu via één zoekfunctie over alle flessen, ook andere inhouden en eigen flessen.
+
 ## [0.30.1] - 2026-12-13
 
 ### Gewijzigd
@@ -294,7 +305,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.1...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.1...v0.31.0
 [0.30.1]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.28.0...v0.29.0

@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.30.1';
+const VERSION='0.31.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -150,6 +150,7 @@ function bottle(b,h=110,tile=false){
   </svg>`;
 }
 const ICON={
+ bar:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12" stroke-width="1.6"/><path d="M10 6v12M18.5 6v12" stroke-width="2.6"/></svg>',
  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.5"/></svg>',
  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
  wish:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
@@ -192,17 +193,17 @@ V.scan=()=>{
   if(scanState){
     const st=scanState;
     body=`<div class="sec-t"><h3>Je scan</h3><button class="link" data-act="clearscan">Wissen</button></div>
-    <div class="vf${st.status==='busy'?' busy':''}"><img src="${esc(st.url)}" alt="Je foto"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>${st.status==='busy'?'<i class="line"></i>':''}</div>`;
+    ${st.url?`<div class="vf${st.status==='busy'?' busy':''}"><img src="${esc(st.url)}" alt="Je foto"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>${st.status==='busy'?'<i class="line"></i>':''}</div>`:''}`;
     if(st.status==='busy')body+=`<div class="steps" role="status"><div class="spin sm"></div><div><b>Etiket lezen…</b><span>Fles, leeftijd, alcoholpercentage en bottelaar</span></div></div>`;
-    else if(st.status==='err')body+=`<div class="alert" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><div><b>Dat lukte niet</b><p>${esc(st.msg)}</p><div class="row"><button class="btn sm" data-act="pick">Opnieuw scannen</button><button class="btn sec sm" data-tab="search">Zoeken</button></div></div></div>`;
+    else if(st.status==='err')body+=`<div class="alert" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><div><b>Dat lukte niet</b><p>${esc(st.msg)}</p><div class="row"><button class="btn sm" data-act="pick">Opnieuw scannen</button><button class="btn sec sm" data-act="barcode">Barcode</button><button class="btn sec sm" data-tab="search">Zoeken</button></div></div></div>`;
     else{
       const r=st.res;
-      body+=`<p class="read"><span>Gelezen op het etiket</span>${esc(r.read||'—')}</p>`;
+      body+=`<p class="read"><span>${r.code?'Barcode':'Gelezen op het etiket'}</span>${esc(r.read||'—')}</p>`;
       if(r.cands.length){
         body+=`<div class="sec-t"><h3>Is dit je fles?</h3><small>top ${r.cands.length}</small></div><div class="cands">${r.cands.map(c=>itemRow(get(c.id),`<span class="conf"><i style="width:${Math.round(c.conf*100)}%"></i></span><small>${Math.round(c.conf*100)}% zeker</small>`)).join('')}</div>`;
       }
       body+=`<div class="sec-t"><h3>${r.cands.length?'Geen van deze?':'Niet in onze database'}</h3></div>
-      <p class="note">Voeg de fles toe; na moderatie komt hij in de database.</p>
+      <p class="note">${r.code&&!r.cands.length?'Deze barcode kennen we nog niet. ':''}Voeg de fles toe; na moderatie komt hij in de database.</p>
       <button class="btn sec" data-act="newbottle" style="width:100%">Nieuwe fles toevoegen${r.guess?.name?': '+esc(r.guess.name):''}</button>`;
     }
   }
@@ -213,11 +214,12 @@ V.scan=()=>{
   <div class="car regs">${regTiles()}</div>`;
   return `<section class="hero"><span class="glass"></span>
     <div><h2>Wat staat er in de schap?</h2><p>Fotografeer het etiket. Je ziet de fles, de score en prijzen van slijterijen in de buurt.</p>
-    <div class="row"><button class="btn lg" data-act="pick">${ICON.scan.replace('<svg','<svg width="24" height="24"')}Scan etiket</button><button class="btn ghost lg" data-tab="search">${ICON.search.replace('<svg','<svg width="22" height="22"')}Zoek op naam</button></div></div>
+    <div class="row"><button class="btn lg" data-act="pick">${ICON.scan.replace('<svg','<svg width="24" height="24"')}Scan etiket</button><button class="btn ghost lg" data-tab="search">${ICON.search.replace('<svg','<svg width="22" height="22"')}Zoek op naam</button></div>
+    <button class="link bcl-go" data-act="barcode">${ICON.bar}Of scan de barcode</button></div>
     <div class="hb">${bottle(CAT[0],170)}<svg class="hglass" viewBox="0 0 60 84" aria-hidden="true"><defs><linearGradient id="hgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c06a"/><stop offset="1" stop-color="#c36f17"/></linearGradient></defs><ellipse cx="30" cy="81" rx="20" ry="2.5" fill="rgba(0,0,0,.25)"/><path d="M19 4c0 11-11 20-11 34 0 11 8 18 18 19v12l-11 3h30l-11-3V57c10-1 18-8 18-19C52 24 41 15 41 4Z" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/><path d="M9.5 36h41c0 10-8 17-20.5 17S9.5 46 9.5 36Z" fill="url(#hgw)"/><path d="M14 33c1-8 4-14 7-21" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/></svg></div>
   </section>${dataBanner()}${alertBanner()}
   ${body}
-  ${scanAvail===false?'<p class="note">Fotoherkenning is in deze weergave niet beschikbaar. Probeer een voorbeeld hieronder of gebruik Zoeken.</p>':''}
+  ${scanAvail===false?'<p class="note">Etiketherkenning is in deze weergave niet beschikbaar. De barcode scannen werkt wel, net als de voorbeelden hieronder en Zoeken.</p>':''}
   <div class="sec-t"><h3>Ontdek per regio</h3></div>
   <div class="car regs">${regTiles()}</div>
   <div class="sec-t"><h3>Hoogst gewaardeerd</h3><button class="link" data-act="topall">Alles bekijken</button></div>
@@ -399,11 +401,11 @@ let psort='price',open=null;
 /* Vensters: naam uit de eerste kop, focus erin, achtergrond inert, focus terug bij sluiten. */
 let opener=null;
 function modal(el,on){for(const c of document.body.children)if((!el||c!==el)&&c.tagName!=='SCRIPT'&&c.id!=='toast')c.inert=on}
-function sheet(html){const sh=$('#sheet'),was=sh.classList.contains('on');
+function sheet(html){camStop&&camStop();const sh=$('#sheet'),was=sh.classList.contains('on');
   $('#sheetIn').innerHTML=`<div class="sh-top"><button class="x" data-act="close" aria-label="Sluiten">×</button></div>`+html;
   const h=$('#sheetIn').querySelector('h1,h2,h3');if(h){h.id='sheetT';h.tabIndex=-1;sh.setAttribute('aria-labelledby','sheetT');sh.removeAttribute('aria-label')}else{sh.removeAttribute('aria-labelledby');sh.setAttribute('aria-label','Venster')}
   if(!was)opener=document.activeElement;sh.classList.add('on');modal(sh,true);(h||$('#sheetIn .x')).focus({preventScroll:true})}
-function closeSheet(){const sh=$('#sheet');if(!sh.classList.contains('on'))return;sh.classList.remove('on');open=null;modal(sh,false);
+function closeSheet(){camStop&&camStop();const sh=$('#sheet');if(!sh.classList.contains('on'))return;sh.classList.remove('on');open=null;modal(sh,false);
   if(opener&&opener.isConnected)opener.focus({preventScroll:true});opener=null}
 function showBottle(id){
   const b=get(id);if(!b)return;open=id;
@@ -516,8 +518,12 @@ async function shrink(file){
 async function doScan(file){
   const url=URL.createObjectURL(file);
   scanState={url,status:'busy'};tab='scan';render();
+  // Eerst de barcode, op het toestel: snel, gratis en ook offline.
+  const code=window.Barcode?await Barcode.fromFile(file):null;
+  if(code&&(byCode(code)||scanAvail===false)){foundCode(code,url);return}
   if(!rec){
-    scanState={url,status:'err',msg:'Fotoherkenning is in deze weergave niet beschikbaar. Zoek de fles via Zoeken.'};render();return;
+    if(code){foundCode(code,url);return}
+    scanState={url,status:'err',msg:'Fotoherkenning is in deze weergave niet beschikbaar. Scan de barcode of zoek de fles via Zoeken.'};render();return;
   }
   try{
     const blob=await shrink(file);
@@ -529,16 +535,46 @@ async function doScan(file){
     if(j.isBottle===false){scanState={url,status:'err',msg:'Op deze foto zien we geen flesetiket. Probeer het etiket recht en scherp te fotograferen.'};render();return}
     let cands=(j.candidates||[]).filter(c=>get(c.id)).map(c=>({id:c.id,conf:Math.max(0,Math.min(1,+c.conf||0))}));
     cands=[...cands,...dbMatch(j.guess||{})].sort((a,b)=>b.conf-a.conf).filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i).slice(0,3);
-    scanState={url,status:'done',res:{read:j.read||'',cands,guess:j.guess||{}}};
+    const guess={...(j.guess||{}),...(code?{barcode:code}:{})};
+    scanState={url,status:'done',res:{read:j.read||'',cands,guess}};
     render();
     if(cands[0]&&cands[0].conf>=.85){addRecent(cands[0].id);showBottle(cands[0].id)}
   }catch(e){
     scanState={url,status:'err',msg:e&&e.code==='rate_limited'?'Even te veel scans. Probeer het zo opnieuw.':e&&e.code==='not_granted'?'Geen toestemming voor herkenning. Zoek de fles via Zoeken.':'Herkennen lukte niet. Probeer een scherpere foto of zoek de fles via Zoeken.'};render();
   }
 }
+/* Fles bij een barcode: voorbeeldflessen, producten (ook andere inhouden) en eigen flessen. Voorloopnullen tellen niet (UPC-A = EAN-13 met 0). */
+const digits=c=>String(c||'').replace(/\D/g,'').replace(/^0+/,'');
+function byCode(code){const c0=digits(code);if(c0.length<6)return null;return all().find(b=>[b.ean,...(b.alt||[])].some(e=>e&&digits(e)===c0))||null}
+function foundCode(code,url){
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  const b=byCode(code);
+  scanState={url:url||null,status:'done',res:{read:code,code:true,cands:b?[{id:b.id,conf:1}]:[],guess:{barcode:code}}};tab='scan';closeSheet();render();
+  if(b){addRecent(b.id);showBottle(b.id)}
+}
+/* Barcode met de camera: BarcodeDetector als de browser die heeft, anders js/barcode.js. Alles gebeurt op het toestel. */
+let camStop=null;
+const bcMsg=m=>{const e=$('#bcm');if(e)e.textContent=m};
+async function showBarcode(){
+  sheet(`<h2 style="font-size:26px;margin-bottom:4px">Barcode scannen</h2><p class="note" style="margin:0 0 12px">Houd de streepjescode op de fles in het kader. Dit werkt ook zonder internet.</p>
+  <div class="bcv"><video id="bcv" playsinline muted autoplay aria-label="Camerabeeld"></video><span class="bcf" aria-hidden="true"></span></div>
+  <p class="note" id="bcm" role="status" aria-live="polite">Camera starten…</p>
+  <input type="file" id="bcfile" accept="image/*" hidden>
+  <div class="row"><button class="btn sec" data-act="bcphoto">Foto kiezen</button><button class="btn sec" data-act="close">Annuleren</button></div>`);
+  $('#bcfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bcMsg('Barcode zoeken op de foto…');
+    const c=window.Barcode&&await Barcode.fromFile(f);if(c){camStop&&camStop();foundCode(c,URL.createObjectURL(f))}else bcMsg('Geen barcode gevonden op deze foto. Fotografeer de streepjescode van dichtbij en scherp, of scan het etiket.')};
+  if(!window.Barcode||!navigator.mediaDevices?.getUserMedia){bcMsg('Deze browser geeft geen camerabeeld. Kies een foto van de barcode.');return}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){bcMsg(e&&e.name==='NotAllowedError'?'Geen toegang tot de camera. Geef toestemming in je browser, of kies een foto van de barcode.':'De camera is niet beschikbaar. Kies een foto van de barcode.');return}
+  const v=$('#bcv');if(!v||!$('#sheet').classList.contains('on')){stream.getTracks().forEach(t=>t.stop());return}
+  v.srcObject=stream;await v.play().catch(()=>{});
+  bcMsg('Zoeken naar een barcode…');
+  const stopLive=Barcode.live(v,c=>{camStop&&camStop();foundCode(c)});
+  camStop=()=>{stopLive();stream.getTracks().forEach(t=>t.stop());camStop=null};
+}
 function dbMatch(g){
-  const code=String(g.barcode||'').replace(/\D/g,'');
-  if(code.length>=8){const c0=code.replace(/^0+/,''),p=PROD.find(b=>[b.ean,...b.alt].some(e=>String(e).replace(/^0+/,'')===c0));if(p)return[{id:p.id,conf:.97}]}
+  const p=byCode(g.barcode);if(p)return[{id:p.id,conf:.97}];
   const want=norm([g.brand,g.distillery,g.name].join(' ')).split(' ').filter(w=>w.length>1);
   if(!want.length)return[];
   const W=new Set(want);
@@ -641,6 +677,8 @@ document.addEventListener('click',e=>{
    case 'region':q='';F.age=F.price=null;F.stock=false;F.reg=gkey(t.dataset.r);mode='b';sort='score';more=60;tab='search';render();scrollTo(0,0);break;
    case 'topall':q='';F.reg=F.age=F.price=null;F.stock=false;mode='b';sort='score';more=60;tab='search';render();scrollTo(0,0);break;
    case 'pick':$('#file').click();break;
+   case 'barcode':showBarcode();break;
+   case 'bcphoto':$('#bcfile').click();break;
    case 'close':closeSheet();break;
    case 'back':showBottle(id);break;
    case 'privacy':showPrivacy();break;
@@ -665,7 +703,7 @@ document.addEventListener('click',e=>{
    case 'newbottle':showNew(scanState?.res?.guess);break;
    case 'savenew':{const n=$('#nn').value.trim();if(!n){toast('Geef de fles een naam');break}
      const nid='u'+Date.now().toString(36);
-     S.custom[nid]={id:nid,n,d:$('#nd').value.trim(),reg:$('#nr').value.trim(),age:parseInt($('#na').value)||null,abv:parseFloat($('#nb').value)||'?',cask:$('#nc').value.trim(),custom:true,liq:'#b8692a',lab:'#efe6d2',val:null};
+     S.custom[nid]={id:nid,n,d:$('#nd').value.trim(),reg:$('#nr').value.trim(),age:parseInt($('#na').value)||null,abv:parseFloat($('#nb').value)||'?',cask:$('#nc').value.trim(),ean:scanState?.res?.guess?.barcode||undefined,custom:true,liq:'#b8692a',lab:'#efe6d2',val:null};
      addRecent(nid);save();render();showBottle(nid);submit(S.custom[nid]);break}
    case 'copycoll':{const lines=Object.entries(S.coll).map(([i,v])=>{const b=get(i);return b?`${v.qty}× ${b.n}${v.paid?' (aankoop '+eur(v.paid)+')':''}${b.val?' — waarde '+eur(b.val[0])+'–'+eur(b.val[1]):''}`:''}).filter(Boolean).join('\n');
      navigator.clipboard?.writeText('Mijn whiskycollectie\n'+lines).then(()=>toast('Overzicht gekopieerd'),()=>toast('Kopiëren lukte niet'));break}
