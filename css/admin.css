@@ -39,3 +39,9 @@ td .row{flex-wrap:nowrap}
 .adm nav.tabs{position:sticky;top:60px;z-index:9;left:auto;transform:none;width:auto;max-width:none;background:var(--sh);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;justify-content:flex-start;padding-bottom:0;overflow-x:auto;scrollbar-width:none}
 .adm nav.tabs button,.adm nav.tabs button[aria-current=page]{color:#fff;flex-direction:row;font-size:15px;min-height:48px}
 body.adm,:root[data-theme] body.adm{background:var(--bg)}
+@media(min-width:768px){
+ .adm header{position:sticky;min-height:60px;padding:10px max(16px,4vw)}
+ .adm nav.tabs,:root[data-theme] .adm nav.tabs{top:60px;bottom:auto;width:auto;padding:0 max(16px,4vw);border-right:0;overflow-y:visible;display:flex;gap:4px}
+ .adm nav.tabs button,.adm nav.tabs button[aria-current=page]{background:none;border-radius:0;padding:0 14px;min-height:48px;gap:0;font-size:15px}
+ .adm nav.tabs button[aria-current=page]{font-weight:600}
+}
