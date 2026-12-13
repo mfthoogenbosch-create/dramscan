@@ -5,6 +5,15 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-13
+
+### Toegevoegd
+- Beheeromgeving op iPad en tablet: zijbalk met iconen en grote knoppen, een bredere werkruimte, en op een liggende iPad het formulier naast de lijst (slijterijen, prijzen, acties, product bewerken).
+- Iconen bij de onderdelen van de beheeromgeving.
+
+### Gewijzigd
+- Tabellen in de beheeromgeving worden kaarten met grote knoppen als er weinig ruimte is (telefoon, staande iPad), zodat je niet meer zijwaarts hoeft te scrollen.
+
 ## [0.6.0] - 2026-12-13
 
 ### Toegevoegd
@@ -68,7 +77,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.3.0...v0.4.0
