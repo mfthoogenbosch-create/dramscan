@@ -3,11 +3,12 @@
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=v=>'€ '+Math.round(v).toLocaleString('nl-NL');
+const eur2=v=>'€ '+(+v).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.21.0';
+const VERSION='0.22.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -351,7 +352,9 @@ function showBottle(id){
    <button class="btn sec${c?' on':''}" data-act="addcoll" aria-pressed="${!!c}">${ICON.coll}<span>${c?'In collectie ('+c.qty+')':'Collectie'}</span></button></div>
   ${b.t?`<div class="sec-t"><h3>Smaakprofiel</h3></div><div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><div class="bar"><i style="width:${b.t[i]/5*100}%"></i></div></div>`).join('')}</div>`:''}
   <div class="sec-t"><h3>Bij jou in de buurt</h3><div class="seg" role="group" aria-label="Sorteer prijzen"><button data-ps="price" aria-pressed="${psort==='price'}">Prijs</button><button data-ps="km" aria-pressed="${psort==='km'}">Afstand</button></div></div>
-  ${ps.length?`<div class="list">${ps.map(x=>`<div class="item${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?' best':''}" style="grid-template-columns:minmax(0,1fr) auto"><div>${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?'<span class="pill ok">Laagste prijs</span>':''}<b>${esc(x.s.n)}</b><span>${esc(x.s.c)} · ${String(x.s.km).replace('.',',')} km · ${x.stock}</span>${x.tag?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
+  ${ps.length?`<div class="list">${ps.map(x=>`<div class="item${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?' best':''}" style="grid-template-columns:minmax(0,1fr) auto"><div>${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?'<span class="pill ok">Laagste prijs</span>':''}<b>${esc(x.s.n)}</b><span>${[x.s.c,x.s.km?String(x.s.km).replace('.',',')+' km':'',x.stock].filter(Boolean).map(esc).join(' · ')}</span>${x.tag?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur2(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
+  ${myReports(b.id).map(r=>`<p class="myrep">${ICON.tag||''}Jouw melding: <b>${eur2(r.price)}</b> bij ${esc(r.shopName)}${r.city?' ('+esc(r.city)+')':''} · ${r.status==='approved'?'goedgekeurd':r.status==='rejected'?'niet overgenomen':'wacht op controle'}</p>`).join('')}
+  <button class="btn sec sm repbtn" data-act="reportprice">${ps.length?'Andere prijs gezien? Meld hem':'Prijs gezien in de winkel? Meld hem'}</button>
   ${hid?`<p class="note">Een actie van ${hid.hidden}% korting wordt niet getoond: de Alcoholwet staat buiten de horeca maximaal 25% toe.</p>`:''}
   ${!S.verified&&ps.some(x=>x.promo)?'<p class="note">Aanbiedingen zie je na leeftijdsverificatie (Profiel).</p>':''}
   ${b.val?`<div class="sec-t"><h3>Marktwaarde</h3></div><div class="bigv"><b>${eur(b.val[0])} – ${eur(b.val[1])}</b><span>${b.val[2]} verkopen op veilingen · laatste: ${esc(b.val[3])}</span></div>`:
@@ -474,6 +477,38 @@ function dbMatch(g){
     let sc=hit/Math.max(W.size,t.size);if(g.age&&b.age&&+g.age!==b.age)sc*=.3;if(g.age&&b.age&&+g.age===b.age)sc=Math.min(1,sc+.15);return{id:b.id,conf:Math.min(.9,sc)}})
    .filter(x=>x.conf>=.35).sort((a,b)=>b.conf-a.conf).slice(0,3);
 }
+/* Prijs melden: de gebruiker geeft een winkelprijs door; beheer keurt hem goed. */
+const myReports=id=>Object.values(S.reports||{}).filter(r=>r.product===id).slice(-3);
+function reportShops(){return liveShops()?LIVE.shops.filter(x=>x.active!==false).map(x=>({id:x.id,n:x.n,c:x.c||''})):[]}
+function showReport(id){const b=get(id);if(!b)return;const sh=reportShops();
+  const sz=b.sizes?.length>1?b.sizes:b.ml?[b.ml]:[];
+  sheet(`<h2 style="font-size:26px;margin-bottom:4px">Prijs melden</h2><p class="note" style="margin:0">${esc(b.n)}</p>
+  <form id="frep" novalidate>
+   ${sh.length?`<label class="f" for="rp_s">Winkel</label><select id="rp_s">${sh.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}${x.c?' · '+esc(x.c):''}</option>`).join('')}<option value="">Andere winkel…</option></select>`:'<input type="hidden" id="rp_s" value="">'}
+   <div id="rp_new" ${sh.length?'hidden':''}><label class="f" for="rp_n">Naam winkel</label><input type="text" id="rp_n" autocomplete="organization" placeholder="Bijv. Slijterij De Druif"><label class="f" for="rp_c">Plaats</label><input type="text" id="rp_c" autocomplete="address-level2"></div>
+   <div class="two"><div><label class="f" for="rp_p">Prijs (€)</label><input type="text" id="rp_p" inputmode="decimal" placeholder="39,95"></div>
+   ${sz.length?`<div><label class="f" for="rp_ml">Inhoud</label><select id="rp_ml">${sz.map(v=>`<option value="${v}" ${v===(b.ml||700)?'selected':''}>${fmtMl(v)}</option>`).join('')}</select></div>`:''}</div>
+   <label class="f" for="rp_st">Voorraad</label><select id="rp_st"><option value="in">Op voorraad</option><option value="low">Laatste flessen</option></select>
+   <p class="err" id="rp_err" role="alert"></p>
+   <p class="fine" style="text-align:left">Je melding wordt gecontroleerd voordat hij zichtbaar is. Meld alleen prijzen die je zelf hebt gezien.</p>
+   <div class="formbar"><button class="btn" type="submit">Versturen</button><button class="btn sec" type="button" data-act="back">Annuleren</button></div></form>`);
+  const sel=$('#rp_s');if(sel.tagName==='SELECT')sel.onchange=()=>{$('#rp_new').hidden=!!sel.value};
+  $('#frep').onsubmit=e=>{e.preventDefault();sendReport(b)}}
+async function sendReport(b){const err=m=>{$('#rp_err').textContent=m};
+  const sid=$('#rp_s').value,shop=reportShops().find(x=>x.id===sid);
+  const shopName=shop?shop.n:$('#rp_n').value.trim(),city=shop?shop.c:$('#rp_c').value.trim();
+  let t=$('#rp_p').value.replace(/[€\s]/g,'');if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');const price=Math.round(parseFloat(t)*100)/100;
+  if(!shopName)return err('Kies een winkel of vul de naam in.');
+  if(!(price>0)||!/^\d+(\.\d+)?$/.test(t))return err('Vul een geldige prijs in, bijvoorbeeld 39,95.');
+  if(price>10000)return err('Dat bedrag lijkt te hoog. Controleer de prijs.');
+  const r={product:b.id,pname:b.n,shopId:shop?.id||null,shopName:shopName.slice(0,80),city:city.slice(0,60),price,ml:+($('#rp_ml')?.value||b.ml||0)||null,stock:$('#rp_st').value,date:today(),status:'pending'};
+  const key=(b.id+'__'+(shop?.id||norm(shopName).replace(/ /g,'-'))).slice(0,180);
+  S.reports={...(S.reports||{}),[key]:r};save();
+  if(!SH?.uid){toast('Bewaard. Melden aan Dramscan kan alleen met een account.');showBottle(b.id);return}
+  try{const ref=SH.db.doc('submissions/'+SH.uid),snap=await ref.get();
+    if(snap.exists)await ref.update({prices:{[key]:r}});else await ref.set({prices:{[key]:r}});
+    toast('Bedankt! Je melding wordt gecontroleerd.')}catch(e){toast('Versturen lukte niet. Probeer het later opnieuw.')}
+  showBottle(b.id)}
 /* Nieuwe fles naar de moderatie (alleen in Claude); de gebruiker ziet hem meteen zelf. */
 async function submit(b){
   if(!SH?.uid){toast('Toegevoegd aan je eigen lijst');return}
@@ -544,6 +579,7 @@ document.addEventListener('click',e=>{
    case 'saverate':S.ratings[id]={score:+$('#rs').value,nose:$('#rn').value.trim(),pal:$('#rp').value.trim(),fin:$('#rf').value.trim(),tags:[...document.querySelectorAll('#rt [aria-pressed=true]')].map(x=>x.dataset.tag),date:today()};save();toast('Beoordeling opgeslagen');showBottle(id);render();break;
    case 'rstep':{const v=Math.max(50,Math.min(100,+$('#rs').value+(+t.dataset.d)));rateShow(v);break}
    case 'delrate':delete S.ratings[id];save();showBottle(id);render();break;
+   case 'reportprice':showReport(id);break;
    case 'wish':
      if(!S.wish[id]&&!S.collector&&Object.keys(S.wish).length>=10){toast('Gratis versie: maximaal 10 flessen');showCollector();break}
      showWish(id);break;
@@ -577,6 +613,9 @@ render();gate();loadData();
 Platform.shared().then(async c=>{
   if(!c)return;SH=c;
   try{LIVE=await LiveData.load(c.db);BASE=null}catch(e){}
+  // status van eigen prijsmeldingen bijwerken (goedgekeurd/afgewezen in beheer)
+  try{if(c.uid&&S.reports){const d=(await c.db.doc('submissions/'+c.uid).get()).data()?.prices||{};let ch=false;
+    for(const [k,r] of Object.entries(S.reports))if(d[k]?.status&&d[k].status!==r.status){S.reports[k]={...r,status:d[k].status};ch=true}if(ch)save()}}catch(e){}
   render();
 });
 Platform.recognizer().then(r=>{rec=r;scanAvail=!!r;if(tab==='scan')render()}).catch(()=>{scanAvail=false});

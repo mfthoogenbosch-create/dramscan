@@ -330,6 +330,11 @@ main:focus,#sheetT:focus{outline:none}
 #slides:focus-visible{outline:3px solid var(--acc);outline-offset:-6px;border-radius:18px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 @media(forced-colors:active){.btn,.pill,.chip,button{border:1px solid ButtonText}.ring circle:last-of-type{stroke:Highlight}}
+.repbtn{margin-top:12px;width:100%}
+.myrep{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,var(--surf));font-size:14px}
+#frep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#frep .err{color:var(--warn);font-size:14px;min-height:0;margin:8px 0 0}
+#frep .err:empty{display:none}
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}

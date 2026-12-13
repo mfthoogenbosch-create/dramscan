@@ -5,7 +5,9 @@
    promos/<id>            {shop, product, pct, from, to, active}
    catalog/<prod>         correctie {n?, d?, reg?, age?, abv?, ml?, hidden?} of nieuw product {new:true, ...}
    settings/sponsor       {product, by, active}
-   submissions/<uid>      {items: {<id>: {n, d, reg, age, abv, cask, status, date}}}  (eigen inzendingen) */
+   submissions/<uid>      {items: {<id>: {n, d, reg, age, abv, cask, status, date}},
+                           prices: {<prod>__<winkel>: {product, pname, shopId?, shopName, city, price, ml, stock, date, status}}}
+                          (eigen inzendingen en prijsmeldingen) */
 const LiveData=(()=>{
   const MAX_PCT=25; // Alcoholwet: buiten de horeca max. 25% korting
   const rows=snap=>snap.docs.map(d=>({id:d.id,...d.data()}));

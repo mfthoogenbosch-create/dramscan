@@ -27,6 +27,8 @@ const products=()=>{
 const prod=id=>products().find(p=>p.id===id);
 const pname=id=>prod(id)?.n||id;
 const shop=id=>D.shops.find(s=>s.id===id);
+const pendingPrices=()=>D.subs.flatMap(s=>Object.entries(s.prices||{}).map(([key,it])=>({uid:s.id,key,...it}))).filter(x=>x.status==='pending');
+const nPending=()=>pending().length+pendingPrices().length;
 const pending=()=>D.subs.flatMap(s=>Object.entries(s.items||{}).map(([id,it])=>({uid:s.id,id,...it}))).filter(x=>x.status==='pending');
 
 async function loadAll(){
@@ -42,7 +44,7 @@ async function write(fn,ok){
 const V={};
 V.home=()=>{
   const live=D.shops.some(s=>s.active!==false),day=today();
-  const k=[['subs',pending().length,'Inzendingen wachten',pending().length>0],['shops',D.shops.length,'Slijterijen'],['prices',D.prices.length,'Prijzen ingevoerd'],
+  const k=[['subs',nPending(),'Inzendingen wachten',nPending()>0],['shops',D.shops.length,'Slijterijen'],['prices',D.prices.length,'Prijzen ingevoerd'],
     ['promos',D.promos.filter(x=>LiveData.promoActive(x,day)).length,'Acties actief'],['prod',D.catalog.filter(c=>!c.new).length,'Productcorrecties'],['prod',D.catalog.filter(c=>c.new).length,'Goedgekeurde nieuwe flessen']];
   return `<h2>Overzicht</h2>
   <p class="status ${live?'live':''}">${live?'De app toont de slijterijen, prijzen en acties uit deze beheeromgeving.':'Er zijn nog geen actieve slijterijen. De app toont daarom nog voorbeeldprijzen bij verzonnen slijterijen.'}</p>
@@ -57,8 +59,20 @@ V.subs=()=>{
   ${p.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(x.d)}</td><td>${esc(x.reg)}</td><td>${x.age?esc(x.age)+' jaar':''}</td><td>${x.abv&&x.abv!=='?'?esc(x.abv)+'%':''}</td><td>${esc(x.date)}</td>
    <td><div class="row"><button class="btn sm" data-act="approve" data-uid="${esc(x.uid)}" data-id="${esc(x.id)}">Goedkeuren</button><button class="btn sm danger" data-act="reject" data-uid="${esc(x.uid)}" data-id="${esc(x.id)}">Afwijzen</button></div></td></tr>`).join('')}
   </tbody></table></div>`:'<p class="empty">Geen inzendingen die wachten.</p>'}
-  <p class="note">${done} eerder afgehandeld. Corrigeer een goedgekeurde fles daarna onder Producten.</p>`;
+  <p class="note">${done} eerder afgehandeld. Corrigeer een goedgekeurde fles daarna onder Producten.</p>
+  ${priceSubs()}`;
 };
+function priceSubs(){
+  const p=pendingPrices().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return `<h3 style="font-size:22px;margin:28px 0 6px">Prijsmeldingen</h3><p class="lead">Prijzen die gebruikers in een winkel zagen. Goedgekeurd komen ze in de app; een bestaande prijs van die winkel wordt dan vervangen.</p>
+  ${p.length?`<div class="wrap"><table class="stack"><thead><tr><th>Fles</th><th>Winkel</th><th>Prijs</th><th>Nu in app</th><th>Gemeld</th><th></th></tr></thead><tbody>
+  ${p.map(x=>{const sh=x.shopId&&shop(x.shopId),cur=sh&&D.prices.find(y=>y.shop===sh.id&&y.product===x.product),odd=cur&&Math.abs(x.price-cur.price)/cur.price>.3;
+   return `<tr><td><b>${esc(pname(x.product)||x.pname)}</b>${x.ml?`<small style="display:block;color:var(--mut)">${esc(x.ml)} ml</small>`:''}</td>
+   <td>${esc(x.shopName)}${x.city?' · '+esc(x.city):''}${sh?'':'<small style="display:block;color:var(--warn)">Staat nog niet bij Slijterijen</small>'}</td>
+   <td class="num">${eur(x.price)}${odd?'<small style="display:block;color:var(--warn)">Wijkt veel af</small>':''}</td><td class="num">${cur?eur(cur.price):'–'}</td><td class="num">${esc(x.date)}</td>
+   <td><div class="row"><button class="btn sm" data-act="approveprice" data-uid="${esc(x.uid)}" data-id="${esc(x.key)}">${sh?'Goedkeuren':'Winkel toevoegen en goedkeuren'}</button><button class="btn sm danger" data-act="rejectprice" data-uid="${esc(x.uid)}" data-id="${esc(x.key)}">Afwijzen</button></div></td></tr>`}).join('')}
+  </tbody></table></div>`:'<p class="empty">Geen prijsmeldingen die wachten.</p>'}`;
+}
 V.prod=()=>{
   const ql=norm(q);
   const r=products().filter(p=>!ql||norm(p.n+' '+p.d+' '+(p.ean||'')+' '+p.id).includes(ql));
@@ -224,7 +238,7 @@ function impView(){
 
 /* ---------- shell ---------- */
 function render(){
-  $('#tabs').innerHTML=C?.admin?TABS.map(([k,l])=>`<button data-go="${k}" ${k===view?'aria-current="page"':''}>${ICO[k]}<span>${l}</span>${k==='subs'&&pending().length?`<span class="n">${pending().length}</span>`:''}</button>`).join(''):'';
+  $('#tabs').innerHTML=C?.admin?TABS.map(([k,l])=>`<button data-go="${k}" ${k===view?'aria-current="page"':''}>${ICO[k]}<span>${l}</span>${k==='subs'&&nPending()?`<span class="n">${nPending()}</span>`:''}</button>`).join(''):'';
   $('#main').innerHTML=V[view]();
   document.querySelectorAll('#main table.stack').forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
   const qi=$('#q');if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const j=$('#q');j.focus();j.setSelectionRange(p,p)};
@@ -253,6 +267,18 @@ document.addEventListener('click',e=>{
        await db.doc('catalog/'+id).set({new:true,n:it.n,d:it.d||'',reg:it.reg||'',age:it.age||null,abv:num(it.abv),cask:it.cask||'',approved:today()});
        await db.doc('submissions/'+sub.id).update({items:{[id]:{status:'approved',handled:today()}}});
      },'Goedgekeurd en toegevoegd aan de catalogus');break}
+   case 'approveprice':{
+     const sub=D.subs.find(s=>s.id===t.dataset.uid),it=sub?.prices?.[id];if(!it)break;
+     write(async()=>{
+       let sid=it.shopId&&shop(it.shopId)?it.shopId:null;
+       if(!sid){const ex=D.shops.find(s=>norm(s.n)===norm(it.shopName)&&(!it.city||norm(s.c)===norm(it.city)));
+         sid=ex?.id||newId('s');if(!ex)await db.doc('shops/'+sid).set({n:it.shopName,c:it.city||'',km:0,active:true})}
+       await db.doc('prices/'+LiveData.priceId(sid,it.product)).set({shop:sid,product:it.product,price:Math.round(+it.price*100)/100,stock:it.stock==='low'?'low':'in',updated:it.date||today(),src:'melding'});
+       await db.doc('submissions/'+sub.id).update({prices:{[id]:{status:'approved',handled:today()}}});
+     },'Prijs goedgekeurd en zichtbaar in de app');break}
+   case 'rejectprice':{
+     const sub=D.subs.find(s=>s.id===t.dataset.uid);if(!sub)break;
+     write(()=>db.doc('submissions/'+sub.id).update({prices:{[id]:{status:'rejected',handled:today()}}}),'Melding afgewezen');break}
    case 'reject':{
      const sub=D.subs.find(s=>s.id===t.dataset.uid);if(!sub)break;
      write(()=>db.doc('submissions/'+sub.id).update({items:{[id]:{status:'rejected',handled:today()}}}),'Afgewezen');break}
