@@ -5,6 +5,13 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-13
+
+### Gewijzigd
+- Scannen: de foto staat in een zoeker met hoekmarkeringen en een bewegende scanlijn tijdens het lezen; het resultaat staat bovenaan in plaats van onder de introductie.
+- Kandidaten tonen een zekerheidsbalk; wat op het etiket gelezen is staat apart.
+- Mislukte scan: duidelijke melding met knoppen "Opnieuw scannen" en "Zoeken".
+
 ## [0.10.0] - 2026-12-13
 
 ### Toegevoegd
@@ -105,7 +112,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.7.0...v0.8.0
