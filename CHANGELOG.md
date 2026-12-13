@@ -5,6 +5,13 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+### Toegevoegd
+- Automatische tests in de repo (`tests/`, `npm test`): 18 browsertests voor app, beheer, prijs melden en goedkeuren, prijsalerts, offline, toegankelijkheid in licht en donker, en onveilige invoer; plus gegevenscontroles (`npm run test:data`).
+- GitHub Actions draait alle tests bij elke push en pull request, met de servertests en een controle dat het opschonen stabiel is.
+
+### Gerepareerd
+- `scripts/tiles.py` en `scripts/clean.py` geven na elkaar exact hetzelfde `products.json`.
+
 ## [0.26.0] - 2026-12-13
 
 ### Toegevoegd

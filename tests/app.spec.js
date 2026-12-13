@@ -1,0 +1,51 @@
+const {test,expect,openApp,search}=require('./fixtures');
+
+test('start: startpagina met regio\'s en geen verzoeken naar andere sites',async({page})=>{
+  const ext=[];page.on('request',r=>{if(!r.url().startsWith('http://localhost:8765/'))ext.push(r.url())});
+  await openApp(page);
+  await expect(page.locator('.reg').first()).toBeVisible();
+  await expect(page.locator('.reg',{hasText:'Islay'})).toContainText('flessen');
+  expect(ext).toEqual([]);
+});
+
+test('start: eerste keer laden blijft klein',async({page})=>{
+  let bytes=0;page.on('response',async r=>{try{bytes+=(await r.body()).length}catch(e){}});
+  await openApp(page);await page.waitForLoadState('networkidle');
+  expect(bytes).toBeLessThan(700_000);
+});
+
+test('zoeken: typfouten, bijnamen en barcode',async({page})=>{
+  await openApp(page);
+  expect((await search(page,'lagavullin'))[0]).toMatch(/Lagavulin/);
+  expect((await search(page,'laphroig'))[0]).toMatch(/Laphroaig/);
+  expect((await search(page,'johnny walker')).join()).toMatch(/Johnnie Walker/);
+  expect(await search(page,'5099873089798')).toEqual([expect.stringMatching(/Jack Daniel/)]);
+  expect(await search(page,'qqqzzz')).toEqual([]);
+  await expect(page.locator('#res .empty')).toContainText('Geen flessen gevonden');
+});
+
+test('fles: openen, op wensenlijst zetten en sluiten',async({page})=>{
+  await openApp(page);await search(page,'jameson');
+  await page.click('#res [data-open]');
+  await expect(page.locator('#sheet')).toHaveClass(/on/);
+  await expect(page.locator('#sheetIn h2').first()).toContainText('Jameson');
+  await page.click('#sheetIn [data-act=wish]');await page.fill('#wa','30');await page.click('[data-act=savewish]');
+  await page.click('#sheet [data-act=close] >> nth=0');
+  await page.click('#nav [data-tab=wish]');
+  await expect(page.locator('#main')).toContainText('Jameson');
+});
+
+test('profiel: privacyverklaring, matigingsboodschap en versie',async({page})=>{
+  await openApp(page);await page.click('#nav [data-tab=me]');
+  await expect(page.locator('.mod')).toHaveText('Geniet, maar drink met mate. Niet onder de 18.');
+  const v=require('fs').readFileSync(require('path').join(__dirname,'../js/app.js'),'utf8').match(/const VERSION='([^']+)'/)[1];
+  await expect(page.locator('#main')).toContainText('versie '+v);
+  await page.click('[data-act=privacy]');
+  await expect(page.locator('#sheetIn')).toContainText('We bewaren de foto niet');
+});
+
+test('leeftijdscheck staat uit, maar is te bekijken met ?leeftijd',async({page})=>{
+  await page.goto('index.html');await page.evaluate(()=>{localStorage.clear();localStorage.setItem('dramscan-v1',JSON.stringify({intro:true}))});
+  await page.reload();await expect(page.locator('#gate')).not.toHaveClass(/on/);
+  await page.goto('index.html?leeftijd');await expect(page.locator('#gate')).toHaveClass(/on/);
+});
