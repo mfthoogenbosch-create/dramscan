@@ -5,6 +5,15 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-13
+
+### Toegevoegd
+- Zoekfilters: "Op voorraad", Soort of regio, Leeftijd (10+, 12+, 15+, 18+) en Prijs in de buurt. Elk filter opent een keuzevenster met grote knoppen en aantallen; keuzes zonder resultaten zijn uitgeschakeld.
+- Aantal resultaten boven de lijst, met "Filters wissen"; een lege uitkomst legt uit wat je kunt doen.
+
+### Gewijzigd
+- Regiotegels op het startscherm zetten nu het regiofilter in plaats van een zoekterm.
+
 ## [0.12.0] - 2026-12-13
 
 ### Gewijzigd
@@ -119,7 +128,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.9.0...v0.10.0
