@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.11.0';
+const VERSION='0.12.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -20,18 +20,25 @@ const own=()=>[...CAT,...Object.values(S.custom)];
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function spr(r,w,ar,rad=10){
   const x=r.cols>1?r.c/(r.cols-1)*100:0,y=r.rows>1?r.r/(r.rows-1)*100:0;
-  return `<span aria-hidden="true" style="display:block;flex:none;width:${w};aspect-ratio:${ar};border-radius:${rad}px;background:var(--card) url('${esc(r.f)}') ${x}% ${y}%/${r.cols*100}% ${r.rows*100}% no-repeat"></span>`;
+  return `<span aria-hidden="true" style="display:block;flex:none;width:${w};aspect-ratio:${ar};border-radius:${rad}px;background:#f6f1ec url('${esc(r.f)}') ${x}% ${y}%/${r.cols*100}% ${r.rows*100}% no-repeat"></span>`;
 }
 const STILL='<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="var(--card)"/><path d="M14 36h16v-3c0-6-4-9-4-13v-3h3l6-5" fill="none" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 36h20" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round"/><path d="M18 17v3c0 4-4 7-4 13" fill="none" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const dthumb=d=>d.photo?spr(d.photo,'44px','400/250',8):STILL;
 const dkey=d=>d._k??=norm(d.name).replace(/\b(distillery|distilleries|distillerie|destillerie|single malt|whisky|whiskey|scotch|co|ltd)\b/g,' ').replace(/\s+/g,' ').trim();
 const dplace=d=>[d.area,d.region,d.country].filter((v,i,a)=>v&&a.indexOf(v)===i);
 function distOf(b){if(!DIST.length)return null;const k=' '+norm(b.d+' '+b.n)+' ';return DIST.find(d=>{const w=dkey(d);return w.length>3&&k.includes(' '+w+' ')})||null}
+/* Tidy database names: no SHOUTING words, no repeated strength or volume at the end. */
+const KEEP=/^(J&B|VAT|XO|VSOP|USA|UK|NAS|II|III|IV)$/;
+function tidy(n){
+  let t=String(n||'').replace(/\s+/g,' ').trim();
+  for(let i=0;i<3;i++)t=t.replace(/[\s,\-–]*(\d+([.,]\d+)?\s*%\s*(vol\.?|alc\.?)?|\d+([.,]\d+)?\s*(cl|ml|l|ltr|liter)\b\.?)\s*$/i,'').trim();
+  return t.split(' ').map(w=>w.length>2&&/^[A-ZÀ-Ý'’.\-]+$/.test(w)&&/[A-Z]{3}/.test(w)&&!KEEP.test(w)?w[0]+w.slice(1).toLowerCase():w).join(' ')||String(n||'');
+}
 async function loadData(){
   try{
     const [pr,dr]=await Promise.allSettled([fetch('products.json').then(r=>r.json()),fetch('distilleries.json').then(r=>r.json())]);
     const p=pr.status==='fulfilled'?pr.value:[],d=dr.status==='fulfilled'?dr.value:[];
-    PROD=p.map(x=>({id:'p'+x.ean,n:x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n,d:x.brand,reg:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,img:x.img,src:x.src,sold:x.sold,prod:true}));
+    PROD=p.map(x=>({id:'p'+x.ean,n:tidy(x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n),d:tidy(x.brand),reg:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,img:x.img,src:x.src,sold:x.sold,prod:true}));
     DIST=d;dataState='ok';BASE=null;
   }catch(e){dataState='err'}
   render();
@@ -88,8 +95,9 @@ function prices(b){
 const low=b=>{const p=prices(b);return p.length?Math.min(...p.map(x=>x.p)):null};
 
 /* ---------- drawing ---------- */
-function bottle(b,h=110){
+function bottle(b,h=110,tile=false){
   if(b.img)return spr(b.img,Math.round(h*200/260)+'px','200/260',h<60?8:14);
+  if(tile)return `<span class="tile" style="width:${Math.round(h*200/260)}px;border-radius:${h<60?8:14}px">${bottle(b,Math.round(h*.86))}</span>`;
   const liq=b.liq||'#b8692a',lab=b.lab||'#efe6d2';
   const dark=parseInt(lab.slice(1,3),16)<100;
   return `<svg viewBox="0 0 60 120" height="${h}" aria-hidden="true">
@@ -123,7 +131,7 @@ function navR(){
 function render(){navR();$('#main').innerHTML=V[tab]();after[tab]?.()}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function itemRow(b,right=''){
-  return `<button class="item" data-open="${esc(b.id)}">${bottle(b,44)}<div><b>${esc(b.n)}</b><span>${[b.reg,b.age&&b.age+' jaar',b.abv&&b.abv+'%',b.ml&&b.ml+' ml'].filter(Boolean).map(esc).join(' · ')}</span></div><div class="r">${right}</div></button>`;
+  return `<button class="item" data-open="${esc(b.id)}">${bottle(b,44,true)}<div><b>${esc(b.n)}</b><span>${[b.reg,b.age&&b.age+' jaar',b.abv&&b.abv+'%',b.ml&&b.ml+' ml'].filter(Boolean).map(esc).join(' · ')}</span></div><div class="r">${right}</div></button>`;
 }
 
 /* score ring: 50..100 fills the circle */
@@ -132,7 +140,7 @@ function ring(sc,sz=44,lo=50,col='var(--acc)'){const r=18,c=2*Math.PI*r,f=Math.m
 const REG=[['Islay','#40606b','#1c2d33'],['Speyside','#c27a2c','#6e3810'],['Highland','#7a5288','#38213f'],['Campbeltown','#b0603a','#5a2a16'],['Ierland','#2f7a52','#163a27'],['Japan','#b83c3c','#5a1616'],['Skye','#4d6a8a','#22324a'],['Orkney','#6d7a50','#33391f']];
 const HILLS='<svg viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V26q20-14 40-6t38-10q22-12 44 2t38 4v24Z" fill="rgba(255,255,255,.10)"/><path d="M0 40V32q26-10 52-2t50-6q30-8 58 4v12Z" fill="rgba(0,0,0,.18)"/></svg>';
 function regTiles(){return REG.map(([r,a,b])=>{const n=all().filter(x=>norm(x.reg||'')===norm(r)).length;return n?`<button class="reg" data-act="region" data-r="${esc(r)}" style="background:linear-gradient(160deg,${a},${b})"><b>${esc(r)}</b><span>${n} fles${n===1?'':'sen'}</span>${HILLS}</button>`:''}).join('')}
-function card(b){const l=low(b);return `<button class="card" data-open="${esc(b.id)}" data-rec="1"><div class="cb">${bottle(b,96)}</div><div class="ct"><b>${esc(b.n)}</b><span>${esc(b.reg||'')}</span><div class="cf">${b.sc?ring(b.sc,36):''}<em>${l?'v.a. '+eur(l):''}</em></div></div></button>`}
+function card(b){const l=low(b);return `<button class="card" data-open="${esc(b.id)}" data-rec="1"><div class="cb">${bottle(b,120,true)}</div><div class="ct"><b>${esc(b.n)}</b><span>${esc(b.reg||'')}</span><div class="cf">${b.sc?ring(b.sc,36):''}<em>${l?'v.a. '+eur(l):''}</em></div></div></button>`}
 
 /* ---------- views ---------- */
 let scanState=null; // {img, status:'busy'|'done'|'err', res}
@@ -174,7 +182,7 @@ V.scan=()=>{
   <div class="car">${CAT.slice().sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,8).map(card).join('')}</div>
   <div class="sec-t"><h3>${rec.length?'Recent gescand':'Probeer een voorbeeld'}</h3></div>
   ${rec.length?`<div class="list">${rec.map(b=>itemRow(b,low(b)?eur(low(b))+'<small>laagste</small>':'')).join('')}</div>`:
-   `<div class="hrow">${[CAT[2],CAT[6],CAT[12]].map(b=>`<button data-open="${b.id}" data-rec="1">${bottle(b,76)}${esc(b.n)}</button>`).join('')}</div>`}
+   `<div class="hrow">${[CAT[2],CAT[6],CAT[12]].map(b=>`<button data-open="${b.id}" data-rec="1">${bottle(b,104,true)}${esc(b.n)}</button>`).join('')}</div>`}
   <p class="note" style="margin-top:20px">Prototype. Prijzen, slijterijen, scores en waarden zijn voorbeelddata.</p>`;
 };
 let q='',sort='score',mode='b',more=60;
@@ -273,7 +281,7 @@ function showBottle(id){
   const m=match(b,myP());
   sheet(`<div class="bhead" style="--liq:${/^#[0-9a-f]{6}$/i.test(b.liq||'')?b.liq:'#b8692a'}">${bottle(b,150)}<div><p class="note" style="margin:0">${esc(b.d||'')}${b.custom?' · wacht op moderatie':''}</p><h2>${esc(b.n)}</h2>
    <div class="row" style="margin-top:8px">${b.sc?`<span class="score">${ring(b.sc,52)}<small>Community<br>score</small></span>`:''}${m!=null?`<span class="pill ok">${m}% match</span>`:''}${rt?`<span class="pill">Jij: ${rt.score}</span>`:''}</div></div></div>
-  <div class="facts"><div><b>${b.age?esc(b.age)+' j':'—'}</b><span>Leeftijd</span></div><div><b>${b.abv?esc(b.abv)+'%':'—'}</b><span>ABV</span></div>${b.prod?`<div><b>${b.ml?esc(b.ml)+' ml':'—'}</b><span>Inhoud</span></div><div><b>${esc(b.reg)}</b><span>Soort</span></div>`:`<div><b>${esc(b.cask||'—')}</b><span>Vat</span></div><div><b>${esc(b.reg||'—')}</b><span>Regio</span></div>`}</div>
+  <div class="facts"><div><b>${b.age?esc(b.age)+' j':'—'}</b><span>Leeftijd</span></div><div><b>${b.abv?esc(b.abv)+'%':'—'}</b><span>ABV</span></div>${b.prod?`<div><b>${b.ml?esc(b.ml)+' ml':'—'}</b><span>Inhoud</span></div><div><b class="${String(b.reg).length>8?'sm':''}">${esc(b.reg)}</b><span>Soort</span></div>`:`<div><b class="${String(b.cask||'—').length>8?'sm':''}">${esc(b.cask||'—')}</b><span>Vat</span></div><div><b class="${String(b.reg||'—').length>8?'sm':''}">${esc(b.reg||'—')}</b><span>Regio</span></div>`}</div>
   ${(()=>{const d=distOf(b);return d?`<button class="item" data-dist="${esc(d.id)}" style="margin-bottom:12px">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r"><small>Distilleerderij</small></div></button>`:''})()}
   <div class="acts"><button class="btn" data-act="rate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg><span>${rt?'Jouw score: '+rt.score:'Beoordelen'}</span></button>
    <button class="btn sec${w?' on':''}" data-act="wish" aria-pressed="${!!w}">${ICON.wish}<span>${w?'Op wensenlijst':'Wensenlijst'}</span></button>

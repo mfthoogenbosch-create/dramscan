@@ -5,6 +5,13 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-13
+
+### Gewijzigd
+- Eén lijn in flesafbeeldingen: alle 673 productfoto's opnieuw opgebouwd (`scripts/tiles.py`) met de hele fles in beeld op een lichte tegel; witte achtergronden weggeknipt, andere foto's afgerond met schaduw en bijgestelde helderheid. Getekende flessen staan op dezelfde tegel.
+- Productnamen uit de database opgeschoond: geen woorden in hoofdletters meer en geen herhaald alcoholpercentage of inhoud aan het eind.
+- Lange waarden in het feitenblok (zoals "Tennessee") worden kleiner gezet in plaats van midden in het woord af te breken.
+
 ## [0.11.0] - 2026-12-13
 
 ### Gewijzigd
@@ -112,7 +119,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.8.0...v0.9.0
