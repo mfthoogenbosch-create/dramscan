@@ -174,6 +174,36 @@ def clean_name(n, brand, age):
         t = brand + ' ' + t
     return t or str(n)
 
+# ---------- whiskyregio ----------
+# Merk -> whiskyregio (de distilleerderij-regio's uit Wikidata zijn bestuurlijk, zoals 'Moray').
+REGION = {
+  'Islay': ['Ardbeg', 'Laphroaig', 'Lagavulin', 'Bowmore', 'Bruichladdich', 'Port Charlotte', 'Bunnahabhain', 'Caol Ila',
+            'Kilchoman', 'Big Peat', 'Finlaggan', 'Smokehead', "McClelland's", 'Octomore'],
+  'Speyside': ['Glenfiddich', 'The Glenlivet', 'Aberlour', 'The Macallan', 'Cardhu', 'Glen Moray', 'Glen Grant', 'Balvenie',
+               'Glenfarclas', 'Cragganmore', 'Knockando', 'Speyburn', 'Tamdhu', 'Benromach', 'Mortlach', 'Craigellachie',
+               'Strathisla', 'Glendullan', 'Singleton', 'Dufftown', 'Tomintoul'],
+  'Highland': ['Glenmorangie', 'The Dalmore', 'Dalwhinnie', 'Old Pulteney', 'Clynelish', 'Aberfeldy', 'Glendronach',
+               'Royal Lochnagar', 'Tomatin', 'Ancnoc', 'Fettercairn', 'Deanston', 'Glengoyne', 'Loch Lomond', 'Oban',
+               'Jura', 'Arran', 'Tobermory', 'Ledaig', 'Ben Nevis', 'Edradour'],
+  'Campbeltown': ['Springbank', 'Glen Scotia', 'Longrow', 'Kilkerran', 'Hazelburn'],
+  'Skye': ['Talisker'], 'Orkney': ['Highland Park', 'Scapa'], 'Lowland': ['Glenkinchie', 'Auchentoshan', 'Ailsa Bay'],
+  'Ierland': ['Jameson', 'Bushmills', 'Paddy', 'Tullamore Dew', 'Redbreast', 'Teeling', 'Connemara', 'Kilbeggan', 'Lambay',
+              "Writers' Tears", 'Powers', 'Tyrconnell', 'Dundalgan', 'The Sexton'],
+  'Japan': ['Nikka', 'Suntory', 'Yamazaki', 'Hakushu', 'Hibiki', 'Togouchi', 'Akashi', 'Fuji', 'Kirin', 'Kikori', 'Kaiji'],
+}
+BRAND_REGION = {b: r for r, bs in REGION.items() for b in bs}
+TYPE_REGION = {'Ierse whiskey': 'Ierland', 'Japans': 'Japan', 'Bourbon': 'Amerika', 'Tennessee': 'Amerika', 'Rye': 'Amerika'}
+NAME_REGION = [(r'\bislay\b', 'Islay'), (r'\bspeyside\b', 'Speyside'), (r'\birish\b', 'Ierland'), (r'\bjapan', 'Japan'),
+               (r'\b(bourbon|tennessee|kentucky)\b', 'Amerika'), (r'\bcampbeltown\b', 'Campbeltown')]
+def find_region(p):
+    if p.get('brand') in BRAND_REGION: return BRAND_REGION[p['brand']]
+    for r, reg in NAME_REGION:
+        if re.search(r, p['n'], re.I) and not re.search(r'blend', p['n'], re.I) or (reg == 'Ierland' and re.search(r, p['n'], re.I)):
+            return reg
+    if p.get('type') in TYPE_REGION: return TYPE_REGION[p['type']]
+    if re.search(r'blend', p['n'] + ' ' + (p.get('type') or ''), re.I): return 'Blend'
+    return None
+
 # ---------- samenvoegen ----------
 STD_ML = {50, 100, 200, 250, 330, 350, 375, 500, 700, 750, 1000, 1500, 1750, 2000, 3000, 4500}
 # Naam van de standaardfles van een merk (als de groep verder geen kenmerkende woorden heeft).
@@ -237,6 +267,9 @@ def main():
         if len(g) > 1: report['samengevoegd (weg)'] += len(g) - 1
         merged.append(head)
     for m in merged:
+        m.pop('region', None)
+        reg = find_region(m)
+        if reg: m['region'] = reg; report['regio bekend'] += 1
         m.pop('generic', None)
         if not m.get('brand') and not (set(norm(m['n']).split()) - GENERIC - {'whisky', 'whiskey', 'years', 'old'} - set(re.findall(r'\d+', norm(m['n'])))):
             m['generic'] = True; report['zonder merk/naam (verborgen in lijsten)'] += 1

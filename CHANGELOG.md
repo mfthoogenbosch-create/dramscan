@@ -5,6 +5,16 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-13
+
+### Toegevoegd
+- Whiskyregio voor 241 flessen uit de productlijst, via een vaste koppeling van merk naar regio in `scripts/clean.py` (Wikidata geeft alleen bestuurlijke regio's zoals "Moray"). Voorbeeld: Islay telt nu 29 flessen in plaats van 5.
+- Nieuwe regiotegels Lowland en Amerika (bourbon, Tennessee, rye).
+
+### Gewijzigd
+- Het regiofilter groepeert de rest als Blend, Schotland of Overig in plaats van vage keuzes als "Whisky" en "Scotch".
+- In de flesdetails staat het type (bijv. Bourbon, Blend) los van de regio.
+
 ## [0.20.0] - 2026-12-13
 
 ### Gewijzigd
@@ -193,7 +203,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.1...v0.19.0
 [0.18.1]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.0...v0.18.1
