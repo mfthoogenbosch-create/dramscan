@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.4.0';
+const VERSION='0.5.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -54,7 +54,7 @@ async function initDb(){
     if(v){S={...S,...v};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
     dbReady=true;
     if(!v&&S.dob)save();
-    $('#who').textContent='Opgeslagen in je account';
+    const w=$('#who');w.title='Opgeslagen in je account';w.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8Z"/><path d="m9.5 13.5 2 2 3.5-3.5"/></svg><span>Opgeslagen</span>';
     gate();render();
   }catch(e){}
 }
@@ -113,12 +113,12 @@ const ICON={
  coll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V9M10 20V5M16 20V9M3 20h18"/></svg>',
  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>'
 };
-const TABS=[['scan','Scan'],['search','Zoeken'],['wish','Wensen'],['coll','Collectie'],['me','Profiel']];
+const TABS=[['search','Zoeken'],['wish','Wensen'],['scan','Scan'],['coll','Collectie'],['me','Profiel']];
 let tab='scan';
 
 /* ---------- shell ---------- */
 function navR(){
-  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${ICON[k]}${l}</button>`).join('');
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}${k==='scan'?' class="fab"':''}>${k==='scan'?'<i>'+ICON[k]+'</i>':ICON[k]}${l}</button>`).join('');
 }
 function render(){navR();$('#main').innerHTML=V[tab]();after[tab]?.()}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -149,7 +149,7 @@ V.scan=()=>{
     }
   }
   const rec=S.recent.map(get).filter(Boolean).slice(0,6);
-  return `<section class="hero">
+  return `<section class="hero"><span class="glass"></span>
     <div><h2>Wat staat er in de schap?</h2><p>Fotografeer het etiket. Je ziet de fles, de score en waar hij bij jou in de buurt het goedkoopst is.</p>
     <div class="row"><button class="btn" data-act="pick">${ICON.scan.replace('<svg','<svg width="22" height="22"')}Scan etiket</button></div></div>
     <div style="text-align:center">${bottle(CAT[0],170)}</div>
@@ -167,7 +167,7 @@ V.search=()=>{
   const seg=`<div class="seg" role="group" aria-label="Soort" style="margin-bottom:12px"><button data-mode="b" aria-pressed="${mode==='b'}">Flessen (${all().length})</button><button data-mode="d" aria-pressed="${mode==='d'}">Distilleerderijen (${DIST.length})</button></div>`;
   if(mode==='d'){
     const r=DIST.filter(d=>!ql||norm(d.name+' '+dplace(d).join(' ')+' '+(d.owner||'')).includes(ql));
-    return `<h2 style="font-size:30px;margin-bottom:12px">Zoeken</h2>${seg}
+    return `<h2 class="lt">Zoeken</h2>${seg}
     <input type="search" id="q" placeholder="Distilleerderij, land of eigenaar" value="${esc(q)}" aria-label="Zoeken">
     <div class="list" style="margin-top:12px">${r.slice(0,more).map(d=>`<button class="item" data-dist="${esc(d.id)}">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r">${d.founded?esc(d.founded)+'<small>opgericht</small>':''}</div></button>`).join('')||'<p class="empty">Niets gevonden.</p>'}</div>
     ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
@@ -177,7 +177,7 @@ V.search=()=>{
   r.sort(sort==='price'?(a,b)=>(low(a)??1e9)-(low(b)??1e9):(a,b)=>(b.sc||0)-(a.sc||0));
   const spId=LIVE?.sponsor?(LIVE.sponsor.active?LIVE.sponsor.product:null):(liveShops()?null:SPONSOR.b);
   const sp=S.verified&&!ql&&spId?get(spId):null;
-  return `<h2 style="font-size:30px;margin-bottom:12px">Zoeken</h2>${seg}
+  return `<h2 class="lt">Zoeken</h2>${seg}
   <input type="search" id="q" placeholder="Fles, merk, soort of barcode" value="${esc(q)}" aria-label="Zoeken">
   <div class="row" style="margin:12px 0"><div class="seg" role="group" aria-label="Sorteren">
     <button data-sort="score" aria-pressed="${sort==='score'}">Hoogste score</button><button data-sort="price" aria-pressed="${sort==='price'}">Laagste prijs</button></div></div>
@@ -191,8 +191,8 @@ after.search=()=>{const i=$('#q');i.oninput=()=>{q=i.value;more=60;const p=i.sel
 V.wish=()=>{
   const w=Object.keys(S.wish).map(get).filter(Boolean);
   const lim=S.collector?Infinity:10;
-  if(!w.length)return `<h2 style="font-size:30px;margin-bottom:12px">Wensenlijst</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p>Nog niets bewaard. Open een fles en tik op “Op wensenlijst”.</p></div>`;
-  return `<h2 style="font-size:30px;margin-bottom:4px">Wensenlijst</h2><p class="note">${w.length} van ${lim===Infinity?'onbeperkt':lim} flessen</p>
+  if(!w.length)return `<h2 class="lt">Wensenlijst</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p>Nog niets bewaard. Open een fles en tik op “Op wensenlijst”.</p></div>`;
+  return `<h2 class="lt">Wensenlijst</h2><p class="note">${w.length} van ${lim===Infinity?'onbeperkt':lim} flessen</p>
   <div class="list">${w.map(b=>{const a=S.wish[b.id].alert,l=low(b);const hit=a&&l&&l<=a;
    return itemRow(b,(l?eur(l):'—')+`<small>${a?'alert '+eur(a):'geen alert'}</small>`+(hit?'<span class="pill ok">Onder alert</span>':''))}).join('')}</div>`;
 };
@@ -201,8 +201,8 @@ V.coll=()=>{
   let lo=0,hi=0,paid=0,nov=0,n=0;
   c.forEach(({b,v})=>{n+=v.qty;paid+=(v.paid||0)*v.qty;if(b.val){lo+=b.val[0]*v.qty;hi+=b.val[1]*v.qty}else nov+=v.qty});
   const lim=S.collector?Infinity:25;
-  if(!c.length)return `<h2 style="font-size:30px;margin-bottom:12px">Collectie</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p>Je collectie is leeg. Scan een fles en tik op “In collectie”.</p></div>`;
-  return `<h2 style="font-size:30px;margin-bottom:12px">Collectie</h2>
+  if(!c.length)return `<h2 class="lt">Collectie</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p>Je collectie is leeg. Scan een fles en tik op “In collectie”.</p></div>`;
+  return `<h2 class="lt">Collectie</h2>
   <div class="bigv"><span>Geschatte marktwaarde</span><b>${lo?eur(lo)+' – '+eur(hi):'Nog geen waarde'}</b>
   <span>${n} fles${n===1?'':'sen'}${paid?' · aankoop '+eur(paid):''}${nov?' · '+nov+' zonder betrouwbare waarde':''}</span></div>
   ${S.collector?'':`<p class="note">${n} van ${lim} flessen in de gratis versie. Volledige waarde met historie zit in Collector.</p>`}
@@ -212,16 +212,17 @@ V.coll=()=>{
 };
 V.me=()=>{
   const nR=Object.keys(S.ratings).length;
-  return `<h2 style="font-size:30px;margin-bottom:12px">Profiel</h2>
+  return `<h2 class="lt">Profiel</h2>
+  <div class="me"><div class="av">${ICON.me}</div><div><b>Jouw Dramscan</b><span>${dbReady?'Opgeslagen in je account':'Opgeslagen in deze browser'} · ${S.collector?'Collector':'Gratis'}</span></div></div>
   <div class="list">
-   <div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>Leeftijd</b><span>${S.verified?'Geverifieerd 18+ (demo-verificatie)':'18+ opgegeven, niet geverifieerd'}</span></div>
+   <div class="item"><span class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Leeftijd</b><span>${S.verified?'Geverifieerd 18+ (demo-verificatie)':'18+ opgegeven, niet geverifieerd'}</span></div>
    ${S.verified?'<span class="pill ok">Geverifieerd</span>':'<button class="btn sm" data-act="verify">Verifieer</button>'}</div>
-   <div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>Abonnement</b><span>${S.collector?'Collector (demo)':'Gratis'}</span></div>
+   <div class="item"><span class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span><div><b>Abonnement</b><span>${S.collector?'Collector (demo)':'Gratis'}</span></div>
    <button class="btn sec sm" data-act="collector">${S.collector?'Beheren':'Collector'}</button></div>
-   <div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>Beoordelingen</b><span>${nR} fles${nR===1?'':'sen'} beoordeeld</span></div></div>
+   <div class="item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8l-1 6a3 3 0 0 1-6 0Z"/><path d="M12 12v6M8 21h8"/></svg></span><div><b>Beoordelingen</b><span>${nR} fles${nR===1?'':'sen'} beoordeeld</span></div><span></span></div>
+   ${SH?.admin?'<a class="item" href="admin.html"><span class="ic s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><div><b>Beheeromgeving</b><span>Slijterijen, prijzen en inzendingen</span></div><span></span></a>':''}
   </div>
   ${smaak()}
-  ${SH?.admin?'<div class="sec-t"><h3>Beheer</h3></div><a class="btn sec sm" href="admin.html">Naar de beheeromgeving</a>':''}
   <div class="sec-t"><h3>Over dit prototype</h3></div>
   <p class="note">Labelscan werkt echt via beeldherkenning en zoekt ook op barcode. Productdatabase: ${PROD.length} echte flessen met foto uit Open Food Facts en ${DIST.length} distilleerderijen uit Wikidata. De 15 voorbeeldflessen met smaakprofiel, scores en veilingwaarden zijn voorbeelddata. Slijterijen en prijzen: ${liveShops()?'uit de beheeromgeving':'voorbeelddata, tot ze in de beheeromgeving zijn ingevoerd'}. Verificatie en betaling zijn nagebootst. Je gegevens worden in je account bewaard als dat beschikbaar is, anders in deze browser.</p>
   <button class="btn sec sm" data-act="reset" style="margin-top:8px">Alles wissen</button>

@@ -8,6 +8,7 @@ Werktitel; merkcheck volgt.
 
 - `index.html`: de pagina; laadt `css/app.css` en de scripts in `js/`.
 - `admin.html`, `js/admin.js`, `css/admin.css`: de beheeromgeving. `js/live.js`: de beheerdata die app en beheer delen.
+- `icons/`, `manifest.webmanifest`: logo en app-icoon (SVG als bron, PNG's in 180, 192 en 512 px).
 - `js/app.js`: schermen en logica. `js/data.js`: voorbeelddata. `js/platform.js`: opslag en herkenning per omgeving. `js/scan-prompt.js`: de herkenningsprompt, gedeeld met de server.
 - `products.json`: 673 echte whiskyflessen met barcode, merk, soort, ABV, inhoud en foto, uit Open Food Facts.
 - `distilleries.json`: 291 whiskydistilleerderijen met land, streek of eiland, oprichtingsjaar en eigenaar, uit Wikidata. Foto's uit Wikimedia Commons volgen.

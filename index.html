@@ -4,14 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dramscan</title>
-<meta name="claude:search" content="Dramscan is a whisky app prototype: scan a bottle label with a photo, see the bottle card with taste profile, compare prices at nearby liquor stores, rate and keep tasting notes, keep a wishlist with price alerts and manage a collection with market value ranges. Mobile app layout with a sherry-red header, bottle illustrations and a bottom tab bar. Similar to a wine label scanner app.">
+<meta name="claude:search" content="Dramscan is a whisky app prototype: scan a bottle label with a photo, see the bottle card with taste profile, compare prices at nearby liquor stores, rate and keep tasting notes, keep a wishlist with price alerts and manage a collection with market value ranges. Mobile app layout with a sherry-red app bar and logo, grouped white cards, bottle illustrations and a bottom tab bar with a round amber scan button in the middle. Similar to a wine label scanner app.">
+<meta name="theme-color" content="#5a1a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dramscan">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div id="app">
-  <header><h1>Dramscan</h1><div class="who" id="who">Prototype</div></header>
+  <header><img class="logo" src="icons/icon.svg" alt=""><h1>Dramscan</h1><div class="who" id="who"></div><button class="avatar" data-tab="me" aria-label="Profiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></button></header>
   <main id="main"></main>
 </div>
 <nav><div id="nav"></div></nav>
@@ -25,6 +31,7 @@
   <p id="gateMsg" style="min-height:24px;color:#ffd6a0"></p>
   <button class="btn" id="gateOk" style="width:100%">Verder</button>
 </div></div>
+<div id="splash" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2a33"/><stop offset="1" stop-color="#3d0f15"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b65a"/><stop offset="1" stop-color="#c9771a"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="56" r="30" fill="#e8a33d" opacity=".16"/><path d="M16 32V20a4 4 0 0 1 4-4h12M68 16h12a4 4 0 0 1 4 4v12M84 68v12a4 4 0 0 1-4 4H68M32 84H20a4 4 0 0 1-4-4V68" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".9"/><path d="M39 26C39 35 31 44 31 55c0 9 7 15 15 16v6l-9 2.5h26L54 77v-6c8-1 15-7 15-16 0-11-8-20-8-29Z" fill="#fff" opacity=".95"/><path d="M33.5 54h33c0 8-6 13.5-16.5 13.5S33.5 62 33.5 54Z" fill="url(#w)"/><path d="M44 30c-1 6-5 12-6.5 19" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/></svg><b>Dramscan</b></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
 
