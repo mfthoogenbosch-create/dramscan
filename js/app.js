@@ -1,4 +1,4 @@
-/* Dramscan-app. Leest data.js, platform.js en scan-prompt.js. */
+/* Stillwood-app. Leest data.js, platform.js en scan-prompt.js. */
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,8 +8,10 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.32.0';
-const KEY='dramscan-v1';
+const VERSION='0.33.0';
+const KEY='stillwood-v1';
+/* Voorheen Dramscan: bewaarde gegevens onder de oude namen één keer overzetten. */
+try{for(const [o,n] of [['dramscan-v1',KEY],['dramscan-cat','stillwood-cat']]){const v=localStorage.getItem(o);if(v!==null){if(localStorage.getItem(n)===null)localStorage.setItem(n,v);localStorage.removeItem(o)}}}catch(e){}
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
 let store=null,dbReady=false,saving=false,again=false;
@@ -39,7 +41,7 @@ function tidy(n){
   return t.split(' ').map(w=>w.length>2&&/^[A-ZÀ-Ý'’.\-]+$/.test(w)&&/[A-Z]{3}/.test(w)&&!KEEP.test(w)?w[0]+w.slice(1).toLowerCase():w).join(' ')||String(n||'');
 }
 /* Flessenlijst laden. Lukt dat niet, dan de laatst bewaarde kopie (offline), anders een duidelijke melding met "Opnieuw proberen". */
-const CATKEY='dramscan-cat';
+const CATKEY='stillwood-cat';
 /* Verkrijgbaar in de Benelux: volgens Open Food Facts verkocht in NL, BE of LU, of gezien bij een Benelux-winkel. */
 const BNL=x=>(x.sold||[]).some(c=>c==='NL'||c==='BE'||c==='LU')||(x.stores||[]).some(s=>/delhaize|albert heijn|jumbo|colruyt|gall|mitra|cora|okay|spar\b/i.test(s));
 const LAND={NL:'Nederland',BE:'België',LU:'Luxemburg',FR:'Frankrijk',DE:'Duitsland',GB:'Verenigd Koninkrijk',ES:'Spanje',IT:'Italië',US:'Verenigde Staten',CH:'Zwitserland',AU:'Australië',IE:'Ierland',JP:'Japan',IN:'India',CA:'Canada'};
@@ -347,7 +349,7 @@ V.coll=()=>{
 V.me=()=>{
   const nR=Object.keys(S.ratings).length;
   return `<h2 class="lt">Profiel</h2>
-  <div class="me"><div class="av">${ICON.me}</div><div><b>Jouw Dramscan</b><span>${dbReady?'Opgeslagen in je account':'Opgeslagen in deze browser'} · ${S.collector?'Collector':'Gratis'}</span></div></div>
+  <div class="me"><div class="av">${ICON.me}</div><div><b>Jouw Stillwood</b><span>${dbReady?'Opgeslagen in je account':'Opgeslagen in deze browser'} · ${S.collector?'Collector':'Gratis'}</span></div></div>
   <div class="stats"><button data-tab="wish"><b>${Object.keys(S.wish).length}</b><span>Wensenlijst</span></button><button data-tab="coll"><b>${Object.values(S.coll).reduce((n,v)=>n+(v.qty||1),0)}</b><span>In collectie</span></button><div><b>${nR}</b><span>Beoordeeld</span></div></div>
   <div class="list set">
    <div class="item"><span class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Leeftijd</b><span>${S.verified?'Geverifieerd 18+':'18+ opgegeven, niet geverifieerd'}</span></div>
@@ -365,22 +367,22 @@ V.me=()=>{
    <li><b>Opslag</b>In je account als dat kan, anders in deze browser.</li></ul></details>
   <button class="btn sec" data-act="privacy" style="width:100%;margin-top:16px">Privacy</button>
   <button class="btn danger" data-act="reset" style="width:100%;margin-top:10px">Alles wissen</button>
-  <p class="note" style="text-align:center;margin-top:12px">Dramscan versie ${VERSION}</p>${MOD}`;
+  <p class="note" style="text-align:center;margin-top:12px">Stillwood versie ${VERSION}</p>${MOD}`;
 };
 /* Matigingsboodschap (Reclamecode voor Alcoholhoudende dranken): onder reclame en in het profiel. */
 const MOD='<p class="mod">Geniet, maar drink met mate. Niet onder de 18.</p>';
 /* Privacyverklaring (concept; contactgegevens en verwerkersafspraken invullen voor de lancering, zie docs/PRIVACY.md). */
 function showPrivacy(){sheet(`<div class="prv"><h2 class="lt" style="font-size:30px">Privacy</h2>
- <p>Dramscan verzamelt zo min mogelijk. Er zijn geen advertentienetwerken, geen volgcookies en geen analysediensten.</p>
+ <p>Stillwood verzamelt zo min mogelijk. Er zijn geen advertentienetwerken, geen volgcookies en geen analysediensten.</p>
  <h3>Wat we bewaren</h3><ul>
   <li><b>Je wensenlijst, collectie, beoordelingen en eigen flessen.</b> ${window.claude?'In je account, zodat je ze op elk apparaat terugziet.':'Alleen in deze browser, op dit apparaat.'}</li>
   <li><b>Prijzen die je meldt.</b> Met winkel, plaats en datum. De beheerder ziet ze om ze te controleren; een goedgekeurde prijs is voor iedereen zichtbaar, zonder je naam.</li>
   <li><b>Flessen die je toevoegt.</b> De beheerder kan ze in de gezamenlijke lijst opnemen, zonder je naam.</li>
   <li><b>Je geboortedatum.</b> Alleen als je de leeftijdscheck doet.</li></ul>
- <h3>Foto's van etiketten</h3><p>Een foto wordt alleen gebruikt om het etiket te lezen${window.claude?' (via Claude)':' (via de Dramscan-server en de Claude API van Anthropic)'}. We bewaren de foto niet.</p>
- <h3>Locatie</h3><p>Dramscan vraagt niet om je locatie. Afstanden tot winkels zijn vaste gegevens van de winkel.</p>
+ <h3>Foto's van etiketten</h3><p>Een foto wordt alleen gebruikt om het etiket te lezen${window.claude?' (via Claude)':' (via de Stillwood-server en de Claude API van Anthropic)'}. We bewaren de foto niet.</p>
+ <h3>Locatie</h3><p>Stillwood vraagt niet om je locatie. Afstanden tot winkels zijn vaste gegevens van de winkel.</p>
  <h3>Wat je zelf kunt doen</h3><p>Met <b>Alles wissen</b> onder Profiel verwijder je al je gegevens. Wil je weten wat er over je bewaard is, of iets laten verwijderen dat je gemeld hebt, neem dan contact op.</p>
- <p class="note">Versie ${VERSION}. Lettertypes en foto's komen van Dramscan zelf, niet van derden. Gegevens over flessen: Open Food Facts (ODbL), distilleerderijen: Wikidata (CC0).</p>
+ <p class="note">Versie ${VERSION}. Lettertypes en foto's komen van Stillwood zelf, niet van derden. Gegevens over flessen: Open Food Facts (ODbL), distilleerderijen: Wikidata (CC0).</p>
  <button class="btn sec" data-act="close" style="width:100%;margin-top:8px">Sluiten</button></div>`)}
 function smaak(){
   const r=Object.entries(S.ratings).filter(([id])=>get(id));
@@ -492,7 +494,7 @@ function showDist(id){
   <p class="note" style="margin-top:20px">Gegevens: Wikidata (CC0).</p>`);
 }
 function showCollector(){
-  sheet(`<h2 style="font-size:28px;margin-bottom:8px">Dramscan Collector</h2><p>Zekerheid over de waarde van je collectie.</p>
+  sheet(`<h2 style="font-size:28px;margin-bottom:8px">Stillwood Collector</h2><p>Zekerheid over de waarde van je collectie.</p>
   <div class="list">${['Onbeperkte collectie en wensenlijst','Volledige marktwaarde met prijshistorie','Veilingvolger: melding bij nieuwe kavels en hamerprijzen','Verzekeringsrapport (PDF) met waarde en foto\'s','Vatenregister','Geen reclame'].map(t=>`<div class="item" style="grid-template-columns:minmax(0,1fr)"><b>${t}</b></div>`).join('')}</div>
   <div class="bigv" style="margin-top:12px"><b>€ 4,99 / maand</b><span>of € 49 per jaar</span></div>
   <button class="btn" data-act="togglecoll" style="width:100%">${S.collector?'Collector uitzetten':'Probeer Collector'}</button>
@@ -621,7 +623,7 @@ async function sendReport(b){const err=m=>{$('#rp_err').textContent=m};
     r.odd=true;
   }
   S.reports={...(S.reports||{}),[key]:r};save();
-  if(!SH?.uid){toast('Bewaard. Melden aan Dramscan kan alleen met een account.');showBottle(b.id);return}
+  if(!SH?.uid){toast('Bewaard. Melden aan Stillwood kan alleen met een account.');showBottle(b.id);return}
   try{const ref=SH.db.doc('submissions/'+SH.uid),snap=await ref.get();
     if(snap.exists)await ref.update({prices:{[key]:r}});else await ref.set({prices:{[key]:r}});
     toast('Bedankt! Je melding wordt gecontroleerd.')}catch(e){toast('Versturen lukte niet. Probeer het later opnieuw.')}
@@ -650,7 +652,7 @@ $('#gateOk').onclick=()=>{
   if(!d||!m||!y){msg.textContent='Kies je dag, maand en jaar van geboorte.';return}
   const dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1){msg.textContent='Die datum bestaat niet. Controleer de dag.';return}
   const n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;
-  if(a<18){msg.textContent='Sorry, Dramscan is alleen voor 18 jaar en ouder.';return}
+  if(a<18){msg.textContent='Sorry, Stillwood is alleen voor 18 jaar en ouder.';return}
   S.dob=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;save();gate();
 };
 /* Kennismaking: drie schermen bij het eerste gebruik. */

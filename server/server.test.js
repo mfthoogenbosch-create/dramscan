@@ -17,7 +17,7 @@ test("health", async () => {
 test("serveert de app", async () => {
   const r = await fetch(base + "/");
   assert.equal(r.status, 200);
-  assert.match(await r.text(), /Dramscan/);
+  assert.match(await r.text(), /Stillwood/);
 });
 
 test("server-code en git zijn niet openbaar", async () => {

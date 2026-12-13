@@ -6,7 +6,7 @@ Gebruik: python3 scripts/dist_photos.py
 """
 import json, os, re, time, html, urllib.request, urllib.parse, urllib.error
 from PIL import Image, ImageOps
-UA = {'User-Agent': 'Dramscan-data-script/0.1 (open source whisky app)'}
+UA = {'User-Agent': 'Stillwood-data-script/0.1 (open source whisky app)'}
 W, H = 400, 250
 def get(u, tries=30):
     """Haalt een URL op; bij 429 (te veel verzoeken) wachten zoals de server vraagt (Retry-After)."""

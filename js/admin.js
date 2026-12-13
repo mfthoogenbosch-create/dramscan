@@ -1,4 +1,4 @@
-/* Dramscan-beheeromgeving. Schrijft de data die js/live.js beschrijft. */
+/* Stillwood-beheeromgeving. Schrijft de data die js/live.js beschrijft. */
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -239,7 +239,7 @@ function impView(){
   const head=`<section class="imp" aria-labelledby="impT"><h3 id="impT">Prijzen importeren</h3>
   <p class="lead">Lees een prijslijst in van een slijterij. Kolommen: <b>product</b> (barcode of naam), <b>prijs</b>, en eventueel <b>voorraad</b> en <b>slijterij</b>. Zonder slijterij-kolom gaat alles naar <b>${esc(shop(priceShop)?.n||'')}</b>.</p>`;
   if(!IMP)return head+`<div class="imp-in"><label class="drop"><input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv,text/plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><b>Kies een CSV-bestand</b><span>Uit Excel: Bestand → Opslaan als → CSV</span></label>
-   <div class="paste"><label class="f" for="impText">Of plak de cellen uit Excel</label><textarea id="impText" rows="5" placeholder="product&#9;prijs&#9;voorraad&#10;5000281005430&#9;39,95&#9;op voorraad"></textarea><div class="row"><button class="btn sec" data-act="impparse">Controleren</button><a class="btn sec" download="dramscan-prijzen-voorbeeld.csv" href="${tpl}">Voorbeeldbestand</a></div></div></div></section>`;
+   <div class="paste"><label class="f" for="impText">Of plak de cellen uit Excel</label><textarea id="impText" rows="5" placeholder="product&#9;prijs&#9;voorraad&#10;5000281005430&#9;39,95&#9;op voorraad"></textarea><div class="row"><button class="btn sec" data-act="impparse">Controleren</button><a class="btn sec" download="stillwood-prijzen-voorbeeld.csv" href="${tpl}">Voorbeeldbestand</a></div></div></div></section>`;
   const R=IMP.rows,cnt=k=>R.filter(r=>r.status===k).length,ok=cnt('new')+cnt('upd');
   const lab={new:['ok','Nieuw'],upd:['w','Wijzigt'],same:['','Gelijk'],skip:['','Overgeslagen'],err:['bad','Fout']};
   return head+`<div class="imp-sum"><span><b>${esc(IMP.name)}</b> · ${R.length} regels</span>
@@ -358,8 +358,8 @@ document.addEventListener('submit',e=>{
 });
 
 /* ---------- start ---------- */
-V.nodb=()=>`<div class="gate"><h2>Beheer niet beschikbaar</h2><p>De beheeromgeving werkt in de Claude-versie van Dramscan, waar de gedeelde database draait. In de versie met eigen server komt beheer later.</p><a class="btn sec" href="index.html">Naar de app</a></div>`;
-V.noaccess=()=>`<div class="gate"><h2>Geen toegang</h2><p>Alleen de eigenaar en mensen die als Editor zijn uitgenodigd kunnen Dramscan beheren.</p><a class="btn sec" href="index.html">Naar de app</a></div>`;
+V.nodb=()=>`<div class="gate"><h2>Beheer niet beschikbaar</h2><p>De beheeromgeving werkt in de Claude-versie van Stillwood, waar de gedeelde database draait. In de versie met eigen server komt beheer later.</p><a class="btn sec" href="index.html">Naar de app</a></div>`;
+V.noaccess=()=>`<div class="gate"><h2>Geen toegang</h2><p>Alleen de eigenaar en mensen die als Editor zijn uitgenodigd kunnen Stillwood beheren.</p><a class="btn sec" href="index.html">Naar de app</a></div>`;
 V.loaderr=()=>`<div class="gate"><h2>Laden mislukt</h2><p>De beheerdata kon niet worden gelezen. Probeer de pagina later opnieuw.</p></div>`;
 (async()=>{
   const timer=setTimeout(()=>{if(!C){$('#main').innerHTML='<p class="note">Verbinden met de database duurt lang…</p>'}},10000);

@@ -15,7 +15,7 @@ const test=base.test.extend({
 async function openApp(page,{store,user}={}){
   await page.goto('index.html');
   await page.evaluate(({store,user})=>{localStorage.clear();if(user){localStorage.setItem('mockadmin',user.admin?'1':'0');localStorage.setItem('mockuid',user.id)}
-    localStorage.setItem('dramscan-v1',JSON.stringify({intro:true,wish:{},coll:{},ratings:{},recent:[],...store}))},{store:store||{},user});
+    localStorage.setItem('stillwood-v1',JSON.stringify({intro:true,wish:{},coll:{},ratings:{},recent:[],...store}))},{store:store||{},user});
   await page.reload();await page.waitForSelector('#nav');
 }
 async function search(page,q){

@@ -1,4 +1,4 @@
-// Dramscan-backend.
+// Stillwood-backend.
 // - Serveert de app (de map erboven) als statische bestanden.
 // - GET  /api/health  -> { ok: true }
 // - POST /api/scan    -> { text } : herkent een flesetiket met de Claude API.
@@ -13,10 +13,10 @@ const { scanPrompt } = require("../js/scan-prompt.js");
 
 const PORT = Number(process.env.PORT || 8787);
 const ROOT = path.resolve(__dirname, "..");
-const MODEL = process.env.DRAMSCAN_MODEL || "claude-opus-5-5";
+const MODEL = process.env.STILLWOOD_MODEL || process.env.DRAMSCAN_MODEL || "claude-opus-5-5";
 const MAX_BODY = 8 * 1024 * 1024; // 8 MB JSON (foto als base64)
 const MAX_CATALOG = 20000; // tekens
-const RATE = { windowMs: 60_000, max: Number(process.env.DRAMSCAN_SCANS_PER_MIN || 10) };
+const RATE = { windowMs: 60_000, max: Number(process.env.STILLWOOD_SCANS_PER_MIN || process.env.DRAMSCAN_SCANS_PER_MIN || 10) };
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
 const client = new Anthropic();
@@ -146,7 +146,7 @@ const server = http.createServer((req, res) => {
 });
 
 if (require.main === module) {
-  server.listen(PORT, () => console.log(`Dramscan draait op http://localhost:${PORT}`));
+  server.listen(PORT, () => console.log(`Stillwood draait op http://localhost:${PORT}`));
 }
 
 module.exports = { server };
