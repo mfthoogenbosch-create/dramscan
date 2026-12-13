@@ -14,3 +14,11 @@ test('alcoholpercentage tussen 30 en 75',()=>{
 test('namen en ids van distilleerderijen zijn uniek',()=>{
   assert.strictEqual(new Set(D.map(d=>d.id)).size,D.length);
 });
+test('geen twee zichtbare producten met dezelfde naam',()=>{
+  const c={};for(const p of P.filter(p=>!p.generic)){const k=p.n.toLowerCase();c[k]=(c[k]||0)+1}
+  assert.deepStrictEqual(Object.keys(c).filter(k=>c[k]>1),[]);
+});
+test('voorbeeldflessen verwijzen naar een bestaand product',()=>{
+  const src=fs.readFileSync(R('js/data.js'),'utf8');const eans=[...src.matchAll(/ean:'(\d+)'/g)].map(m=>m[1]);
+  const have=new Set(P.map(p=>p.ean));assert.deepStrictEqual(eans.filter(e=>!have.has(e)),[]);
+});

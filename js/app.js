@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.26.0';
+const VERSION='0.27.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -50,7 +50,13 @@ async function loadData(){
   else if(c?.p?.length){p=c.p;d=d||c.d;from='cache';dataAt=c.at}
   if(!p){dataState='err';render();return}
   PROD=p.map(x=>({id:'p'+x.ean,n:tidy(x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n),d:tidy(x.brand),reg:x.region||x.type,kind:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,alt:x.alt||[],sizes:x.sizes,generic:!!x.generic,img:x.img,src:x.src,sold:x.sold,prod:true}));
-  ALIAS=new Map(PROD.flatMap(b=>b.alt.map(e=>['p'+e,b.id])));migrateIds();
+  ALIAS=new Map(PROD.flatMap(b=>b.alt.map(e=>['p'+e,b.id])));
+  /* Voorbeeldfles en echt product zijn dezelfde fles: de voorbeeldfles krijgt foto, barcodes en inhouden; het product verdwijnt uit de lijst. */
+  const byEan=new Map(CAT.filter(c=>c.ean).map(c=>[c.ean,c]));
+  PROD=PROD.filter(b=>{const c=byEan.get(b.ean);if(!c)return true;
+    Object.assign(c,{alt:b.alt,img:b.img,sizes:b.sizes,ml:b.ml,kind:b.kind,src:b.src,sold:b.sold});
+    for(const id of [b.id,...b.alt.map(e=>'p'+e)])ALIAS.set(id,c.id);return false});
+  migrateIds();
   DIST=d||[];dataState=from;BASE=null;
   render();
 }
@@ -61,7 +67,8 @@ function dataBanner(){
   if(dataState==='cache')return`<p class="offl" role="status">Offline: je ziet de flessenlijst van ${new Date(dataAt).toLocaleDateString('nl-NL',{day:'numeric',month:'long'})}. <button class="link" data-act="retrydata">Vernieuwen</button></p>`;
   return'';
 }
-const get=id=>{id=ALIAS.get(id)||id;return all().find(b=>b.id===id)};
+const pid=id=>ALIAS.get(id)||id;
+const get=id=>{id=pid(id);return all().find(b=>b.id===id)};
 /* Samengevoegde flessen (zelfde fles, andere inhoud): oude ids in wensen, collectie, scores en recent omzetten. */
 function migrateIds(){if(!ALIAS.size)return;let ch=false;const m=id=>{const n=ALIAS.get(id);if(n)ch=true;return n||id};
   for(const k of ['wish','coll','ratings']){const o=S[k];if(!o)continue;const n={};for(const [id,v] of Object.entries(o)){const t=m(id);n[t]=n[t]&&k==='coll'?{...n[t],qty:(n[t].qty||1)+(v.qty||1)}:(n[t]||v)}S[k]=n}
@@ -96,10 +103,10 @@ const STOCK={in:'Op voorraad',low:'Laatste flessen'};
 function prices(b){
   if(liveShops()){
     const day=today();
-    return LIVE.prices.filter(x=>x.product===b.id&&STOCK[x.stock||'in']).map(x=>{
+    return LIVE.prices.filter(x=>pid(x.product)===b.id&&STOCK[x.stock||'in']).map(x=>{
       const s=LIVE.shops.find(y=>y.id===x.shop);if(!s||s.active===false||!(+x.price>0))return null;
       let p=+x.price,tag=null,hidden=null;
-      const pr=LIVE.promos.find(y=>y.product===b.id&&y.shop===x.shop&&LiveData.promoActive(y,day));
+      const pr=LIVE.promos.find(y=>pid(y.product)===b.id&&y.shop===x.shop&&LiveData.promoActive(y,day));
       let promo=false;
       if(pr){if(+pr.pct>LiveData.MAX_PCT)hidden=+pr.pct;else{promo=true;if(S.verified){p=p*(1-pr.pct/100);tag='Actie −'+(+pr.pct)+'%'}}}
       return{s:{n:s.n,c:s.c||'',km:+s.km||0},p:Math.round(p*100)/100,stock:STOCK[x.stock||'in'],tag,hidden,promo};
@@ -397,7 +404,7 @@ function showBottle(id){
   ${b.val?`<div class="sec-t"><h3>Marktwaarde</h3></div><div class="bigv"><b>${eur(b.val[0])} – ${eur(b.val[1])}</b><span>${b.val[2]} verkopen op veilingen · laatste: ${esc(b.val[3])}</span></div>`:
    `<div class="sec-t"><h3>Marktwaarde</h3></div><p class="note">Geen betrouwbare waarde: te weinig recente veilingverkopen van deze botteling.</p>`}
   ${rt&&(rt.nose||rt.pal||rt.fin)?`<div class="sec-t"><h3>Jouw notities</h3></div><p style="margin:0">${[rt.nose&&'Neus: '+esc(rt.nose),rt.pal&&'Smaak: '+esc(rt.pal),rt.fin&&'Afdronk: '+esc(rt.fin)].filter(Boolean).join('<br>')}</p>`:''}
-  ${b.prod?`<p class="note" style="margin-top:20px">Barcode ${esc(b.ean)}${b.alt?.length?` (en ${b.alt.length} andere ${b.alt.length===1?'barcode':'barcodes'} voor andere inhouden)`:''}. Foto en gegevens: bijdragers van <a href="${esc(b.src)}" style="color:inherit">Open Food Facts</a> (foto CC BY-SA 3.0, data ODbL); door vrijwilligers ingevoerd, kan fouten bevatten. Prijzen ontbreken nog: die komen via slijterijen.</p>`:''}`);
+  ${b.ean?`<p class="note" style="margin-top:20px">Barcode ${esc(b.ean)}${b.alt?.length?` (en ${b.alt.length} andere ${b.alt.length===1?'barcode':'barcodes'} voor andere inhouden)`:''}. Foto en gegevens: bijdragers van <a href="${esc(b.src)}" style="color:inherit">Open Food Facts</a> (foto CC BY-SA 3.0, data ODbL); door vrijwilligers ingevoerd, kan fouten bevatten. Prijzen ontbreken nog: die komen via slijterijen.</p>`:''}`);
 }
 const WORD=v=>v>=95?'Uitzonderlijk':v>=90?'Uitstekend':v>=85?'Erg goed':v>=80?'Goed':v>=70?'Redelijk':v>=60?'Matig':'Niet voor mij';
 function showRate(id){
@@ -516,7 +523,7 @@ function dbMatch(g){
    .filter(x=>x.conf>=.35).sort((a,b)=>b.conf-a.conf).slice(0,3);
 }
 /* Prijs melden: de gebruiker geeft een winkelprijs door; beheer keurt hem goed. */
-const myReports=id=>Object.values(S.reports||{}).filter(r=>r.product===id).slice(-3);
+const myReports=id=>Object.values(S.reports||{}).filter(r=>pid(r.product)===id).slice(-3);
 function reportShops(){return liveShops()?LIVE.shops.filter(x=>x.active!==false).map(x=>({id:x.id,n:x.n,c:x.c||''})):[]}
 function showReport(id){const b=get(id);if(!b)return;const sh=reportShops();
   const sz=b.sizes?.length>1?b.sizes:b.ml?[b.ml]:[];

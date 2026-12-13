@@ -49,3 +49,20 @@ test('leeftijdscheck staat uit, maar is te bekijken met ?leeftijd',async({page})
   await page.reload();await expect(page.locator('#gate')).not.toHaveClass(/on/);
   await page.goto('index.html?leeftijd');await expect(page.locator('#gate')).toHaveClass(/on/);
 });
+
+test('dubbele flessen: voorbeeldfles en product zijn één fles met foto en barcode',async({page})=>{
+  await openApp(page);
+  const r=await search(page,'lagavulin 16');
+  expect(r.filter(n=>/Lagavulin 16/.test(n))).toEqual(['Lagavulin 16']);
+  expect(await search(page,'5000281003627')).toEqual(['Lagavulin 16']);
+  expect((await search(page,'black label')).filter(n=>n==='Black Label')).toEqual([]);
+  await search(page,'lagavulin 16');await page.click('#res [data-open]');
+  await expect(page.locator('#sheetIn img.ph').first()).toBeVisible();
+  await expect(page.locator('#sheetIn')).toContainText('Barcode 5000281003627');
+});
+
+test('oude ids van samengevoegde flessen blijven werken',async({page})=>{
+  await openApp(page,{store:{wish:{p5000281003627:{alert:null}}}});
+  await page.click('#nav [data-tab=wish]');
+  await expect(page.locator('#main')).toContainText('Lagavulin 16');
+});

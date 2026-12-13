@@ -49,7 +49,7 @@ BRANDS = {
     "Queen Margot": [], "Dilmoor": [], "Polini": [], "Glen Talloch": [], "Lismore": [], "Old Smuggler": [],
     "Mackinlay's": ['mackinlays'], "Highland Queen": [], "Scottish Leader": [], "Grand Macnish": [], "Isle of Skye": [],
     "Woodford Reserve": [], "Tomintoul": [], "Glen Grant": ['glengrant'], "Sam Barton": [], "Old Glenmore": [],
-    "Proper No. Twelve": ['proper twelve', 'proper no twelve'], "Fireball": [], "Hong Thong": [],
+    "Proper No. Twelve": ['proper twelve', 'proper no twelve'], "Fireball": [], "Hong Thong": [], "Campsey": [],
 }
 # Huismerken en bedrijven zijn geen merk van de fles; daar kijken we naar de naam.
 OWNERS = {'diageo scotland limited', 'brown forman netherlands b v', 'coca cola', 'pernod ricard', 'carrefour', 'u',
@@ -73,6 +73,9 @@ def brand_in(text):
             return ALIAS[a]
     return None
 
+# Flessen die op het etiket alleen hun bijnaam dragen ("Black Label").
+NAME_BRAND = [(re.compile(r'\b(black|red|blue|gold|green|double black|swing)\s+label\b'), 'Johnnie Walker')]
+
 def find_brand(p):
     b = norm(p.get('brand'))
     hit = brand_in(p['n'])
@@ -84,6 +87,8 @@ def find_brand(p):
         raw = p['brand'].strip()
         return raw.title() if raw.isupper() or raw.islower() else raw
     if b in HOUSE: return HOUSE[b]
+    for pat, canon in NAME_BRAND:
+        if pat.search(norm(p['n'])): return canon
     return None
 
 # ---------- uitsluiten ----------
@@ -105,7 +110,10 @@ AGE = [
     r'\b(\d{1,2})\s*(?:-\s*)?(?:years?|yrs?|yo|y\.?\s*o\.?|year old|years old|yr old|ans|an|jahre|jaar|anos|años|anni|ročn[áa]|let)\b',
     r'\baged\s*(\d{1,2})\b', r'\b(\d{1,2})\s*(?:y\.?)\s*$',
 ]
+WORDAGE = {'eight': 8, 'ten': 10, 'twelve': 12, 'fifteen': 15, 'sixteen': 16, 'eighteen': 18, 'twenty one': 21, 'twenty five': 25}
 def find_age(n):
+    m = re.search(r'\b(' + '|'.join(WORDAGE) + r')\s+(years?|yo|ans|jaar)\b', norm(n))
+    if m: return WORDAGE[m.group(1)]
     m = re.search(r'(?<!no\.)(?<!no)(?<!n°)(?<!vat)(?<!label)\s(\d{1,2})\s*$', ' ' + norm(n))
     if m and 8 <= int(m.group(1)) <= 30 and not re.search(r'(no|n°|vat|label|green|crown|steve)\W*\d+\s*$', n, re.I):
         return int(m.group(1))
@@ -213,10 +221,11 @@ DISPLAY = {"Jack Daniel's": "Jack Daniel's Old No. 7 Tennessee Whiskey", "Ballan
 
 GENERIC = {'whisky', 'whiskey', 'scotch', 'irish', 'tennessee', 'kentucky', 'straight', 'blended', 'blend', 'single', 'malt',
            'the', 'de', 'original', 'years', 'old', 'yo', 'de', 'origin', 'distillery', 'japanese', 'canadian', 'american',
-           'no', '7', 'n', 'brand', 'finest', 'sour', 'mash', 'and', 'of', 'bourbon', 'rye', 'pure', 'grain', 'scottish', 'french', 'francais', 'premium', 'deluxe'}
+           'no', '7', 'n', 'brand', 'finest', 'sour', 'mash', 'and', 'of', 'bourbon', 'rye', 'pure', 'grain', 'scottish', 'french', 'francais', 'premium', 'deluxe',
+           'speyside', 'highland', 'highlands', 'islay', 'lowland', 'campbeltown', 'orkney', 'skye', 'ten', 'twelve', 'fifteen', 'sixteen', 'eighteen'}
 def key(p):
     if not p.get('brand'): return ('?', p['ean'])
-    toks = [w for w in norm(p['n']).split(' ') if w not in GENERIC and w not in norm(p.get('brand') or '').split(' ')]
+    toks = [w for w in norm(p['n']).split(' ') if w not in GENERIC and w not in norm(p.get('brand') or '').split(' ') and w != str(p.get('age'))]
     return (norm(p.get('brand') or p['n'].split(' ')[0]), p.get('age') or 0, ' '.join(sorted(set(toks))))
 
 def main():
