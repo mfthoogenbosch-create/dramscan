@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.28.0';
+const VERSION='0.29.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -40,6 +40,9 @@ function tidy(n){
 }
 /* Flessenlijst laden. Lukt dat niet, dan de laatst bewaarde kopie (offline), anders een duidelijke melding met "Opnieuw proberen". */
 const CATKEY='dramscan-cat';
+/* Verkrijgbaar in de Benelux: volgens Open Food Facts verkocht in NL, BE of LU, of gezien bij een Benelux-winkel. */
+const BNL=x=>(x.sold||[]).some(c=>c==='NL'||c==='BE'||c==='LU')||(x.stores||[]).some(s=>/delhaize|albert heijn|jumbo|colruyt|gall|mitra|cora|okay|spar\b/i.test(s));
+const LAND={NL:'Nederland',BE:'België',LU:'Luxemburg',FR:'Frankrijk',DE:'Duitsland',GB:'Verenigd Koninkrijk',ES:'Spanje',IT:'Italië',US:'Verenigde Staten',CH:'Zwitserland',AU:'Australië',IE:'Ierland',JP:'Japan',IN:'India',CA:'Canada'};
 const getJSON=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
 async function loadData(){
   if(dataState!=='ok'){dataState='loading';if(PROD.length||tab==='search')render()}
@@ -49,12 +52,12 @@ async function loadData(){
   if(p){try{localStorage.setItem(CATKEY,JSON.stringify({at:Date.now(),p,d:d||c?.d||[]}))}catch(e){}}
   else if(c?.p?.length){p=c.p;d=d||c.d;from='cache';dataAt=c.at}
   if(!p){dataState='err';render();return}
-  PROD=p.map(x=>({id:'p'+x.ean,n:tidy(x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n),d:tidy(x.brand),reg:x.region||x.type,kind:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,alt:x.alt||[],sizes:x.sizes,generic:!!x.generic,img:x.img,src:x.src,sold:x.sold,prod:true}));
+  PROD=p.map(x=>({id:'p'+x.ean,n:tidy(x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n),d:tidy(x.brand),reg:x.region||x.type,kind:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,alt:x.alt||[],sizes:x.sizes,generic:!!x.generic,img:x.img,src:x.src,sold:x.sold,stores:x.stores||[],bnl:BNL(x),prod:true}));
   ALIAS=new Map(PROD.flatMap(b=>b.alt.map(e=>['p'+e,b.id])));
   /* Voorbeeldfles en echt product zijn dezelfde fles: de voorbeeldfles krijgt foto, barcodes en inhouden; het product verdwijnt uit de lijst. */
   const byEan=new Map(CAT.filter(c=>c.ean).map(c=>[c.ean,c]));
   PROD=PROD.filter(b=>{const c=byEan.get(b.ean);if(!c)return true;
-    Object.assign(c,{alt:b.alt,img:b.img,sizes:b.sizes,ml:b.ml,kind:b.kind,src:b.src,sold:b.sold});
+    Object.assign(c,{alt:b.alt,img:b.img,sizes:b.sizes,ml:b.ml,kind:b.kind,src:b.src,sold:b.sold,stores:b.stores,bnl:b.bnl});
     for(const id of [b.id,...b.alt.map(e=>'p'+e)])ALIAS.set(id,c.id);return false});
   migrateIds();
   DIST=d||[];dataState=from;BASE=null;
@@ -299,7 +302,7 @@ V.search=()=>{
   const code=/^\d{8,14}$/.test(ql)?ql.replace(/^0+/,''):null,Q=parseQ(ql);
   let r=code?all().filter(b=>[b.ean,...(b.alt||[])].some(e=>e&&String(e).replace(/^0+/,'')===code)):list().filter(b=>fpass(b)&&qpass(b,Q)&&(b._q=qscore(b.n+' '+b.d+' '+b.reg+' '+(b.kind||'')+' '+(b.cask||''),Q.rest))).map(b=>(Q.rest&&qwords(Q.rest).some(w=>norm(b.kind||'').split(' ').includes(w))&&(b._q+=1),b));
   const nf=(F.reg?1:0)+(F.age?1:0)+(F.price?1:0)+(F.stock?1:0);
-  r.sort((a,b)=>(code?0:(b._q||0)-(a._q||0))||(Q.taste!=null?(tasteOf(b,Q.taste)||0)-(tasteOf(a,Q.taste)||0):0)||(sort==='price'||Q.cheap?(low(a)??1e9)-(low(b)??1e9):(b.sc||0)-(a.sc||0)));
+  r.sort((a,b)=>(code?0:(b._q||0)-(a._q||0))||(Q.taste!=null?(tasteOf(b,Q.taste)||0)-(tasteOf(a,Q.taste)||0):0)||(sort==='price'||Q.cheap?(low(a)??1e9)-(low(b)??1e9):(b.sc||0)-(a.sc||0))||(b.bnl?1:0)-(a.bnl?1:0));
   const spId=LIVE?.sponsor?(LIVE.sponsor.active?LIVE.sponsor.product:null):(liveShops()?null:SPONSOR.b);
   const sp=S.verified&&!ql&&spId?get(spId):null;
   return `<h2 class="lt">Zoeken</h2>${seg}
@@ -425,7 +428,7 @@ function showBottle(id){
   ${b.val?`<div class="sec-t"><h3>Marktwaarde</h3></div><div class="bigv"><b>${eur(b.val[0])} – ${eur(b.val[1])}</b><span>${b.val[2]} verkopen op veilingen · laatste: ${esc(b.val[3])}</span></div>`:
    `<div class="sec-t"><h3>Marktwaarde</h3></div><p class="note">Geen betrouwbare waarde: te weinig recente veilingverkopen van deze botteling.</p>`}
   ${rt&&(rt.nose||rt.pal||rt.fin)?`<div class="sec-t"><h3>Jouw notities</h3></div><p style="margin:0">${[rt.nose&&'Neus: '+esc(rt.nose),rt.pal&&'Smaak: '+esc(rt.pal),rt.fin&&'Afdronk: '+esc(rt.fin)].filter(Boolean).join('<br>')}</p>`:''}
-  ${b.ean?`<p class="note" style="margin-top:20px">Barcode ${esc(b.ean)}${b.alt?.length?` (en ${b.alt.length} andere ${b.alt.length===1?'barcode':'barcodes'} voor andere inhouden)`:''}. Foto en gegevens: bijdragers van <a href="${esc(b.src)}" style="color:inherit">Open Food Facts</a> (foto CC BY-SA 3.0, data ODbL); door vrijwilligers ingevoerd, kan fouten bevatten. Prijzen ontbreken nog: die komen via slijterijen.</p>`:''}`);
+  ${b.ean?`<p class="note" style="margin-top:20px">Barcode ${esc(b.ean)}${b.alt?.length?` (en ${b.alt.length} andere ${b.alt.length===1?'barcode':'barcodes'} voor andere inhouden)`:''}. Foto en gegevens: bijdragers van <a href="${esc(b.src)}" style="color:inherit">Open Food Facts</a> (foto CC BY-SA 3.0, data ODbL); door vrijwilligers ingevoerd, kan fouten bevatten. Prijzen ontbreken nog: die komen via slijterijen.</p>${b.sold?.length||b.stores?.length?`<p class="note">${b.sold?.length?'Verkocht in: '+b.sold.slice().sort((x,y)=>(LAND[x]?0:1)-(LAND[y]?0:1)).slice(0,6).map(c=>esc(LAND[c]||c)).join(', ')+'.':''}${b.stores?.length?' Gezien bij: '+b.stores.slice(0,5).map(esc).join(', ')+'.':''}</p>`:''}`:''}`);
 }
 const WORD=v=>v>=95?'Uitzonderlijk':v>=90?'Uitstekend':v>=85?'Erg goed':v>=80?'Goed':v>=70?'Redelijk':v>=60?'Matig':'Niet voor mij';
 function showRate(id){

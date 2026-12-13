@@ -5,6 +5,19 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-13
+
+### Toegevoegd
+- `scripts/enrich.py` vult producten aan via de Open Food Facts-API: landen waar de fles verkocht wordt (49 aangevuld) en winkels waar hij gezien is (146 flessen). Antwoorden worden bewaard, zodat opnieuw draaien snel is.
+- Bij een fles staat nu "Verkocht in" en "Gezien bij" (bijvoorbeeld Delhaize, Carrefour).
+- Flessen die in de Benelux verkocht worden, staan bij gelijke score eerder in de lijst.
+
+### Gewijzigd
+- Regio bekend voor 276 in plaats van 234 flessen: blends (Johnnie Walker, Chivas Regal, Ballantine's, ...), Amerikaanse merken, en nieuwe regio's Canada, India, Taiwan en Frankrijk.
+
+### Bekend
+- 153 flessen hebben geen alcoholpercentage. Open Food Facts heeft het ook niet; de app toont dan "—" in plaats van een gok.
+
 ## [0.28.0] - 2026-12-13
 
 ### Toegevoegd
@@ -265,7 +278,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.25.0...v0.26.0
