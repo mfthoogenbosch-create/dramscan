@@ -1,10 +1,12 @@
-"""Bouwt de fotobladen sp/p*.jpg opnieuw op met een vaste presentatie:
-hele fles in beeld op een lichte tegel. Witte achtergronden worden weggeknipt;
-andere foto's komen als afgeronde foto met schaduw op de tegel.
-Gebruik: python3 scripts/tiles.py  (leest products.json en img/p/<ean>.jpg)."""
-import json,sys
-from PIL import Image,ImageOps,ImageDraw,ImageFilter,ImageChops,ImageStat
-W,H,COLS,PER=200,260,10,100
+"""Maakt per product een kleine fototegel t/<ean>.webp (200x260) met een vaste
+presentatie: hele fles in beeld op een lichte tegel. Witte achtergronden worden
+weggeknipt; andere foto's komen als afgeronde foto met schaduw op de tegel.
+De app laadt elke tegel pas als hij in beeld komt (loading="lazy").
+Gebruik: python3 scripts/tiles.py  (leest products.json en img/p/<ean>.jpg,
+zet img:"t/<ean>.webp" in products.json)."""
+import json,os,glob
+from PIL import Image,ImageOps,ImageDraw,ImageFilter,ImageChops
+W,H=200,260
 BG=(246,241,236)
 def border_mean(im):
     w,h=im.size;s=[]
@@ -33,16 +35,21 @@ def tile(path):
         m=Image.new('L',im.size,0);ImageDraw.Draw(m).rounded_rectangle((0,0,im.width-1,im.height-1),12,fill=255)
         cell.paste(im,(x,y),m)
     return cell
+def source(p):
+    """Foto van het product zelf, anders van een van zijn andere barcodes."""
+    for e in [p['ean'],*p.get('alt',[])]:
+        if os.path.exists(f'img/p/{e}.jpg'):return e
 def main():
-    P=json.load(open('products.json'));have=[p for p in P if p.get('img')]
-    only=int(sys.argv[1]) if len(sys.argv)>1 else None
-    for s in range(0,len(have),PER):
-        grp=have[s:s+PER];rows=(len(grp)+COLS-1)//COLS
-        sheet=Image.new('RGB',(W*COLS,H*rows),BG)
-        for i,p in enumerate(grp):
-            ref=p['img'];assert ref['f']==f'sp/p{s//PER}.jpg' and ref['c']==i%COLS and ref['r']==i//COLS
-            sheet.paste(tile(f"img/p/{p['ean']}.jpg"),((i%COLS)*W,(i//COLS)*H))
-        out=f'sp/p{s//PER}.jpg' if only is None else f'/tmp/claude-0/s/193943830369/scratchpad/preview{s//PER}.jpg'
-        sheet.save(out,quality=82,optimize=True,progressive=True)
-        if only is not None and s//PER>=only:break
+    P=json.load(open('products.json'));os.makedirs('t',exist_ok=True);keep=set()
+    for p in P:
+        p.pop('img',None)
+        e=source(p)
+        if not e:continue
+        out=f't/{e}.webp';keep.add(out)
+        if not os.path.exists(out):tile(f'img/p/{e}.jpg').save(out,quality=78,method=6)
+        p['img']=out
+    for f in glob.glob('t/*.webp'):
+        if f not in keep:os.remove(f)
+    json.dump(P,open('products.json','w'),ensure_ascii=False,separators=(',',':'))
+    print(len(keep),'tegels')
 main()

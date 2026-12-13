@@ -5,6 +5,12 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-13
+
+### Gewijzigd
+- Productfoto's staan niet meer in zeven grote fotobladen (samen 5,8 MB, ca. 0,9 MB per blad), maar als één klein bestand per fles (`t/<ean>.webp`, gemiddeld 7 kB, samen 3,1 MB). De app laadt een foto pas als de fles in beeld komt. Zoeken en scrollen door 60 flessen kost nu ca. 0,23 MB aan foto's in plaats van een of meer bladen van 0,9 MB.
+- `scripts/tiles.py` maakt de tegels per product en zet het pad in `products.json`; `scripts/sprite.py` en de map `sp/` zijn weg.
+
 ## [0.23.0] - 2026-12-13
 
 ### Toegevoegd
@@ -221,7 +227,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.20.0...v0.21.0
