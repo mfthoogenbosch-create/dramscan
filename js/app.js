@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.13.0';
+const VERSION='0.14.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -326,17 +326,26 @@ function showBottle(id){
   ${rt&&(rt.nose||rt.pal||rt.fin)?`<div class="sec-t"><h3>Jouw notities</h3></div><p style="margin:0">${[rt.nose&&'Neus: '+esc(rt.nose),rt.pal&&'Smaak: '+esc(rt.pal),rt.fin&&'Afdronk: '+esc(rt.fin)].filter(Boolean).join('<br>')}</p>`:''}
   ${b.prod?`<p class="note" style="margin-top:20px">Barcode ${esc(b.ean)}. Foto en gegevens: bijdragers van <a href="${esc(b.src)}" style="color:inherit">Open Food Facts</a> (foto CC BY-SA 3.0, data ODbL); door vrijwilligers ingevoerd, kan fouten bevatten. Prijzen ontbreken nog: die komen via slijterijen.</p>`:'<p class="note" style="margin-top:20px">Prijzen, slijterijen en waarden zijn voorbeelddata.</p>'}`);
 }
+const WORD=v=>v>=95?'Uitzonderlijk':v>=90?'Uitstekend':v>=85?'Erg goed':v>=80?'Goed':v>=70?'Redelijk':v>=60?'Matig':'Niet voor mij';
 function showRate(id){
   const b=get(id),r=S.ratings[id]||{score:85,tags:[]};
-  sheet(`<h2 style="font-size:26px;margin-bottom:4px">Beoordeel</h2><p class="note" style="margin:0">${esc(b.n)}</p>
-  <label class="f" for="rs">Score: <b id="rsv">${r.score}</b></label><input type="range" id="rs" min="50" max="100" value="${r.score}" style="width:100%;min-height:44px">
-  <label class="f" for="rn">Neus</label><input type="text" id="rn" value="${esc(r.nose||'')}">
-  <label class="f" for="rp">Smaak</label><input type="text" id="rp" value="${esc(r.pal||'')}">
-  <label class="f" for="rf">Afdronk</label><input type="text" id="rf" value="${esc(r.fin||'')}">
-  <label class="f">Smaaktags</label><div class="chips" id="rt">${TAGS.map(t=>`<button data-tag="${t}" aria-pressed="${(r.tags||[]).includes(t)}">${t}</button>`).join('')}</div>
-  <div class="formbar"><button class="btn" data-act="saverate">Opslaan</button><button class="btn sec" data-act="back">Annuleren</button>${S.ratings[id]?'<button class="btn sec" data-act="delrate">Verwijderen</button>':''}</div>`);
-  $('#rs').oninput=e=>$('#rsv').textContent=e.target.value;
+  sheet(`<div class="rhead">${bottle(b,64,true)}<div><small>Beoordeel</small><h2>${esc(b.n)}</h2></div></div>
+  <div class="rscore"><div id="rring">${ring(r.score,132)}</div><b id="rlab">${WORD(r.score)}</b></div>
+  <div class="rslide"><button class="step" data-act="rstep" data-d="-1" aria-label="Eén punt lager">−</button>
+   <input type="range" id="rs" min="50" max="100" value="${r.score}" aria-label="Score van 50 tot 100" style="--p:${(r.score-50)*2}%">
+   <button class="step" data-act="rstep" data-d="1" aria-label="Eén punt hoger">+</button></div>
+  <div class="rscale" aria-hidden="true">${[50,70,85,100].map(v=>`<span style="left:${(v-50)*2}%">${v}</span>`).join('')}</div>
+  <div class="sec-t"><h3>Wat proef je?</h3><small>tik wat past</small></div>
+  <div class="tags" id="rt">${TAGS.map(t=>`<button data-tag="${t}" aria-pressed="${(r.tags||[]).includes(t)}">${t}</button>`).join('')}</div>
+  <div class="sec-t"><h3>Notities</h3><small>optioneel</small></div>
+  <div class="notes">
+   <label for="rn">Neus</label><input type="text" id="rn" placeholder="Bijvoorbeeld rook, vanille, peer" value="${esc(r.nose||'')}">
+   <label for="rp">Smaak</label><input type="text" id="rp" placeholder="Bijvoorbeeld zoet, peper, eik" value="${esc(r.pal||'')}">
+   <label for="rf">Afdronk</label><input type="text" id="rf" placeholder="Kort of lang, droog of warm" value="${esc(r.fin||'')}"></div>
+  <div class="formbar"><button class="btn" data-act="saverate">Opslaan</button><button class="btn sec" data-act="back">Annuleren</button>${S.ratings[id]?'<button class="btn danger" data-act="delrate">Verwijderen</button>':''}</div>`);
+  const rs=$('#rs');rs.oninput=()=>rateShow(+rs.value);
 }
+function rateShow(v){const rs=$('#rs');rs.value=v;rs.style.setProperty('--p',(v-50)*2+'%');$('#rring').innerHTML=ring(v,132);$('#rlab').textContent=WORD(v)}
 function showColl(id){
   const b=get(id),c=S.coll[id]||{qty:1,open:false,paid:'',loc:''};
   sheet(`<h2 style="font-size:26px;margin-bottom:4px">In collectie</h2><p class="note" style="margin:0">${esc(b.n)}</p>
@@ -479,6 +488,7 @@ document.addEventListener('click',e=>{
    case 'clearscan':scanState=null;render();break;
    case 'rate':showRate(id);break;
    case 'saverate':S.ratings[id]={score:+$('#rs').value,nose:$('#rn').value.trim(),pal:$('#rp').value.trim(),fin:$('#rf').value.trim(),tags:[...document.querySelectorAll('#rt [aria-pressed=true]')].map(x=>x.dataset.tag),date:today()};save();toast('Beoordeling opgeslagen');showBottle(id);render();break;
+   case 'rstep':{const v=Math.max(50,Math.min(100,+$('#rs').value+(+t.dataset.d)));rateShow(v);break}
    case 'delrate':delete S.ratings[id];save();showBottle(id);render();break;
    case 'wish':
      if(!S.wish[id]&&!S.collector&&Object.keys(S.wish).length>=10){toast('Gratis versie: maximaal 10 flessen');showCollector();break}
