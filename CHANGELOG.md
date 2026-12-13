@@ -10,7 +10,7 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Toegankelijkheid
 - Vensters (fles, beoordelen, filters) hebben een naam voor schermlezers, zetten de focus erin, maken de achtergrond onbereikbaar zolang ze open zijn en geven de focus bij sluiten terug aan de knop waarmee je ze opende.
 - Kennismaking: focus start op "Volgende", bladeren kan met de pijltoetsen, de rest van de app is onbereikbaar tot je verder gaat. De leeftijdsvraag zet de focus op het eerste veld.
-- Beoordelingsschuif leest score én woord voor ("88, Uitstekend").
+- Beoordelingsschuif leest score én woord voor ("88, Erg goed").
 - "Minder beweging" in iOS zet animaties en vloeiend scrollen uit; hoog-contrastmodus krijgt zichtbare randen.
 - Gecontroleerd met axe-core (WCAG 2.2 AA) op alle schermen, licht en donker: geen fouten meer. Contrast van hulpteksten voldoet.
 
