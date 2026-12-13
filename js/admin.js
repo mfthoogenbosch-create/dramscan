@@ -152,7 +152,7 @@ function picker(key){
 function hits(key,val){
   const ql=norm(val),box=$('#hits_'+key);if(!box)return;
   if(ql.length<2){box.innerHTML='';return}
-  box.innerHTML=products().filter(p=>!p.hidden&&norm(p.n+' '+p.d+' '+(p.ean||'')).includes(ql)).slice(0,12)
+  box.innerHTML=products().filter(p=>!p.hidden&&norm(p.n+' '+p.d+' '+(p.ean||'')+' '+(p.alt||[]).join(' ')).includes(ql)).slice(0,12)
     .map(p=>`<button type="button" data-act="pick" data-key="${key}" data-id="${esc(p.id)}">${esc(p.n)}${p.ean?' · '+esc(p.ean):''}</button>`).join('')||'<p class="note">Niets gevonden.</p>';
 }
 
@@ -173,7 +173,7 @@ function parseStock(v){const t=norm(v);if(!t)return 'in';
   if(/^(out|nee|no|uitverkocht|niet leverbaar|0)$/.test(t)||/uitverkocht/.test(t))return 'out';return null}
 function matchProduct(v){const raw=String(v||'').trim();if(!raw)return {err:'Geen product'};
   const list=products().filter(p=>!p.hidden),digits=raw.replace(/\D/g,'');
-  if(/^\d{8,14}$/.test(raw)){const p=list.find(p=>p.ean&&String(p.ean).replace(/^0+/,'')===digits.replace(/^0+/,''));return p?{p,how:'barcode'}:{err:'Barcode niet in de productlijst'}}
+  if(/^\d{8,14}$/.test(raw)){const p=list.find(p=>[p.ean,...(p.alt||[])].some(e=>e&&String(e).replace(/^0+/,'')===digits.replace(/^0+/,'')));return p?{p,how:'barcode'}:{err:'Barcode niet in de productlijst'}}
   const byId=list.find(p=>p.id===raw);if(byId)return {p:byId,how:'id'};
   const n=norm(raw),ex=list.filter(p=>norm(p.n)===n);if(ex.length===1)return {p:ex[0],how:'naam'};
   if(ex.length>1)return {err:`${ex.length} flessen heten zo (bijv. andere inhoud); gebruik de barcode`};
@@ -326,7 +326,7 @@ V.loaderr=()=>`<div class="gate"><h2>Laden mislukt</h2><p>De beheerdata kon niet
   if(!C.admin){view='noaccess';return render()}
   try{
     const [,p]=await Promise.all([loadAll(),fetch('products.json').then(r=>r.json()).catch(()=>[])]);
-    PROD=p.map(x=>({id:'p'+x.ean,n:x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n,d:x.brand,reg:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean}));
+    PROD=p.map(x=>({id:'p'+x.ean,n:x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n,d:x.brand,reg:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,alt:x.alt||[],generic:!!x.generic}));
   }catch(e){view='loaderr'}
   render();
 })();
