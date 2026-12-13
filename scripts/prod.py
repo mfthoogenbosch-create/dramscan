@@ -1,7 +1,7 @@
 import csv,re,json,urllib.request,urllib.error,time,os
 from concurrent.futures import ThreadPoolExecutor
 csv.field_size_limit(10**9)
-UA={'User-Agent':'DramscanPrototype/0.1 (research prototype)'}
+UA={'User-Agent':'StillwoodPrototype/0.1 (research prototype)'}
 R=list(csv.DictReader(open('data/raw/whisky.tsv'),delimiter='\t'))
 def abv(r):
     try:

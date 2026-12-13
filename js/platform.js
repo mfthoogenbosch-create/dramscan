@@ -4,7 +4,7 @@
    - Anders: opslag in de browser, geen herkenning. */
 const Platform=(()=>{
   const claudeUse=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-  const API=String(window.DRAMSCAN_API||'').replace(/\/$/,'');
+  const API=String(window.STILLWOOD_API||window.DRAMSCAN_API||'').replace(/\/$/,'');
   let backendOk=null;
   async function backend(){
     if(backendOk!==null)return backendOk;

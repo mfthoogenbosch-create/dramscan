@@ -1,5 +1,5 @@
 import urllib.error,json,urllib.request,urllib.parse,re,os,time,html
-UA={'User-Agent':'DramscanPrototype/0.1 (research prototype)'}
+UA={'User-Agent':'StillwoodPrototype/0.1 (research prototype)'}
 def get(u):
     for k in range(12):
         try:return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read()
@@ -20,7 +20,7 @@ for x in d:
                 m=re.match(r'Point\(([-\d.]+) ([-\d.]+)\)',v);v=[round(float(m[2]),4),round(float(m[1]),4)] if m else None
             e[f]=v
 L=[e for e in by.values() if not re.match(r'^Q\d+$',e['name'])]
-PHOTOS=os.environ.get('DRAMSCAN_PHOTOS','1')!='0'  # DRAMSCAN_PHOTOS=0: alleen Wikidata-gegevens, geen Commons-foto's
+PHOTOS=os.environ.get('STILLWOOD_PHOTOS',os.environ.get('DRAMSCAN_PHOTOS','1'))!='0'  # STILLWOOD_PHOTOS=0: alleen Wikidata-gegevens, geen Commons-foto's
 files=[urllib.parse.unquote(e['img'].rsplit('/',1)[1]) for e in L if 'img' in e] if PHOTOS else []
 meta={}
 for i in range(0,len(files),20):

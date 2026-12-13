@@ -1,9 +1,20 @@
 # Changelog
 
-Alle noemenswaardige wijzigingen aan Dramscan staan hier, nieuwste bovenaan.
+Alle noemenswaardige wijzigingen aan Stillwood (tot 0.33.0: Dramscan) staan hier, nieuwste bovenaan.
 Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.MINOR.PATCH`. Zolang de app een prototype is, blijft MAJOR op 0.
 
 ## [Unreleased]
+
+## [0.33.0] - 2026-12-13
+
+### Gewijzigd
+- De app heet nu **Stillwood** (was Dramscan): naam in de kop, titel, startscherm, kennismaking, profiel, privacy, beheer, manifest (naam op het beginscherm), server en documentatie.
+- Bewaarde gegevens (wensenlijst, collectie, beoordelingen, meldingen en de offline flessenlijst) staan nu onder `stillwood-v1` en `stillwood-cat`. Bij de eerste start worden ze automatisch overgezet van de oude Dramscan-namen; er gaat niets verloren.
+- Instellingen heten nu `STILLWOOD_MODEL`, `STILLWOOD_SCANS_PER_MIN`, `STILLWOOD_PHOTOS` en `window.STILLWOOD_API`; de oude `DRAMSCAN_`-namen werken nog.
+- De offline cache heet `stillwood-…`; oude `dramscan-`-caches worden opgeruimd.
+
+### Bekend
+- De GitHub-repository heet nog `dramscan`, en het app-icoon (glas met scankader) is ongewijzigd.
 
 ## [0.32.0] - 2026-12-13
 
@@ -318,7 +329,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.1...v0.31.0
 [0.30.1]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.0...v0.30.1

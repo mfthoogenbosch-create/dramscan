@@ -1,8 +1,8 @@
 {
-  "name": "dramscan-server",
+  "name": "stillwood-server",
   "version": "0.2.0",
   "private": true,
-  "description": "Dramscan-backend: serveert de app en doet labelherkenning via de Claude API.",
+  "description": "Stillwood-backend: serveert de app en doet labelherkenning via de Claude API.",
   "type": "commonjs",
   "main": "server.js",
   "engines": { "node": ">=20" },

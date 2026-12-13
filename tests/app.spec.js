@@ -45,7 +45,7 @@ test('profiel: privacyverklaring, matigingsboodschap en versie',async({page})=>{
 });
 
 test('leeftijdscheck staat uit, maar is te bekijken met ?leeftijd',async({page})=>{
-  await page.goto('index.html');await page.evaluate(()=>{localStorage.clear();localStorage.setItem('dramscan-v1',JSON.stringify({intro:true}))});
+  await page.goto('index.html');await page.evaluate(()=>{localStorage.clear();localStorage.setItem('stillwood-v1',JSON.stringify({intro:true}))});
   await page.reload();await expect(page.locator('#gate')).not.toHaveClass(/on/);
   await page.goto('index.html?leeftijd');await expect(page.locator('#gate')).toHaveClass(/on/);
 });
@@ -81,4 +81,15 @@ test('zoeken in gewone taal: smaak, leeftijd, prijs en soort',async({page})=>{
   await expect(page.locator('.qwhy')).toContainText('tot € 60');
   expect(await search(page,'onder 5 euro')).toEqual([]);
   await expect(page.locator('#res .empty')).toContainText('bekende prijs');
+});
+
+test('gegevens van Dramscan worden overgezet naar Stillwood',async({page})=>{
+  await page.goto('index.html');
+  await page.evaluate(()=>{localStorage.clear();localStorage.setItem('dramscan-v1',JSON.stringify({intro:true,wish:{lag16:{alert:60}},coll:{},ratings:{},recent:[]}))});
+  await page.reload();await page.waitForSelector('#nav');
+  await page.click('#nav [data-tab=wish]');
+  await expect(page.locator('#main')).toContainText('Lagavulin 16');
+  const keys=await page.evaluate(()=>Object.keys(localStorage));
+  expect(keys).toContain('stillwood-v1');expect(keys).not.toContain('dramscan-v1');
+  await expect(page.locator('header h1')).toHaveText('Stillwood');
 });

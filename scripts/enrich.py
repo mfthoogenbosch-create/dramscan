@@ -10,7 +10,7 @@ Gebruik: python3 scripts/enrich.py   (ca. 1 verzoek per 0,7 s; Open Food Facts v
 import json, os, time, urllib.request, sys
 SRC = 'products.json'; CACHE = 'data/raw/off'
 FIELDS = 'code,product_name,nutriments,countries_tags,stores'
-UA = {'User-Agent': 'Dramscan-data-script/0.1 (open source whisky app)'}
+UA = {'User-Agent': 'Stillwood-data-script/0.1 (open source whisky app)'}
 os.makedirs(CACHE, exist_ok=True)
 CC = {'netherlands': 'NL', 'belgium': 'BE', 'luxembourg': 'LU', 'france': 'FR', 'germany': 'DE', 'united-kingdom': 'GB', 'spain': 'ES',
       'italy': 'IT', 'switzerland': 'CH', 'united-states': 'US', 'australia': 'AU', 'canada': 'CA', 'india': 'IN', 'japan': 'JP',

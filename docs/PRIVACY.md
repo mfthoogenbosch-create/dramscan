@@ -1,6 +1,6 @@
 # Privacy en regels voor alcoholreclame
 
-Dit is een werkdocument voor de lancering. Het is geen juridisch advies: laat de punten met **Nog doen** nakijken door een jurist voordat Dramscan openbaar wordt.
+Dit is een werkdocument voor de lancering. Het is geen juridisch advies: laat de punten met **Nog doen** nakijken door een jurist voordat Stillwood openbaar wordt.
 
 ## Privacyverklaring in de app
 
@@ -14,7 +14,7 @@ Onder **Profiel → Privacy** staat een korte privacyverklaring (`showPrivacy()`
 | Geboortedatum | Account of browser | Alleen de gebruiker; alleen als de leeftijdscheck aanstaat |
 | Foto van een etiket | Niet bewaard | Gaat eenmalig naar Claude (in Claude) of via `server/` naar de Claude API |
 
-Wat Dramscan **niet** doet: geen locatie opvragen, geen volgcookies, geen analysediensten, geen advertentienetwerken. Sinds v0.26.0 staan de lettertypes in de app zelf (`fonts/`), zodat er geen verzoek naar Google Fonts meer gaat (Google zag daarbij het IP-adres van de bezoeker).
+Wat Stillwood **niet** doet: geen locatie opvragen, geen volgcookies, geen analysediensten, geen advertentienetwerken. Sinds v0.26.0 staan de lettertypes in de app zelf (`fonts/`), zodat er geen verzoek naar Google Fonts meer gaat (Google zag daarbij het IP-adres van de bezoeker).
 
 Verwijderen: **Alles wissen** in Profiel wist de eigen gegevens. Een gemelde prijs of fles die al is goedgekeurd blijft in de gezamenlijke lijst, zonder naam.
 
@@ -30,7 +30,7 @@ Verwijderen: **Alles wissen** in Profiel wist de eigen gegevens. Een gemelde pri
 
 De leeftijdscheck staat op verzoek **uit** (`GATE=false` in `js/app.js`; bekijken met `?leeftijd`). Zonder geverifieerde leeftijd ziet een gebruiker geen gesponsorde fles en geen actiekorting: reclame blijft dus achter de leeftijdscheck.
 
-**Nog doen:** de leeftijdscheck aanzetten vóór de lancering. Een geboortedatum invullen geldt in de Reclamecode als minimale drempel; voor de verkoop van alcohol is echte verificatie nodig, maar Dramscan verkoopt zelf niet.
+**Nog doen:** de leeftijdscheck aanzetten vóór de lancering. Een geboortedatum invullen geldt in de Reclamecode als minimale drempel; voor de verkoop van alcohol is echte verificatie nodig, maar Stillwood verkoopt zelf niet.
 
 ## Alcoholreclame (Nederland en België)
 

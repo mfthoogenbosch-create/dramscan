@@ -1,4 +1,4 @@
-# Testplan: Dramscan op een echte iPhone en iPad
+# Testplan: Stillwood op een echte iPhone en iPad
 
 Dit plan vult aan wat in de browser al automatisch getest wordt. Op een echt toestel kun je dingen zien die een emulator mist: de camera, het toetsenbord, de notch en de thuisbalk, aanraken met je duim, Safari-eigenaardigheden en echte lichtomstandigheden.
 
@@ -72,10 +72,10 @@ Dit plan vult aan wat in de browser al automatisch getest wordt. Op een echt toe
 
 | # | Doe dit | Verwacht |
 | --- | --- | --- |
-| F1 | Safari → Deel → Zet op beginscherm | Het Dramscan-icoon is scherp en heeft de juiste naam. |
+| F1 | Safari → Deel → Zet op beginscherm | Het Stillwood-icoon is scherp en heeft de juiste naam. |
 | F2 | Open de app vanaf het beginscherm | Hij opent zonder Safari-balken; de bovenrand heeft de juiste kleur. |
 
-> Let op: in de Claude-weergave draait de app in een kader. Daar geeft "Zet op beginscherm" mogelijk een snelkoppeling naar Claude en geen losse app. Dat is geen fout van Dramscan.
+> Let op: in de Claude-weergave draait de app in een kader. Daar geeft "Zet op beginscherm" mogelijk een snelkoppeling naar Claude en geen losse app. Dat is geen fout van Stillwood.
 
 ## G. Beheeromgeving (iPad)
 

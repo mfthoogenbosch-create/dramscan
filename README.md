@@ -1,8 +1,8 @@
-# Dramscan
+# Stillwood
 
 Prototype van een whisky-app voor de Benelux: scan een etiket, zie de fles, vergelijk prijzen bij slijterijen in de buurt en beheer je collectie met marktwaarde.
 
-Werktitel; merkcheck volgt.
+Voorheen Dramscan; de GitHub-repository heet nog `dramscan`. Werktitel; merkcheck volgt.
 
 ## Wat erin zit
 
@@ -92,8 +92,8 @@ npm start             # http://localhost:8787
 npm test              # tests zonder API-aanroep
 ```
 
-Instellingen via omgevingsvariabelen: `PORT` (standaard 8787), `DRAMSCAN_MODEL`, `DRAMSCAN_SCANS_PER_MIN` (standaard 10 per IP-adres).
-De app vindt de server vanzelf als hij van dezelfde server komt. Draait de app ergens anders (bijvoorbeeld GitHub Pages), zet dan vóór de scripts `<script>window.DRAMSCAN_API='https://jouw-server'</script>` in `index.html`; de server moet dan nog CORS toestaan.
+Instellingen via omgevingsvariabelen: `PORT` (standaard 8787), `STILLWOOD_MODEL`, `STILLWOOD_SCANS_PER_MIN` (standaard 10 per IP-adres).
+De app vindt de server vanzelf als hij van dezelfde server komt. Draait de app ergens anders (bijvoorbeeld GitHub Pages), zet dan vóór de scripts `<script>window.STILLWOOD_API='https://jouw-server'</script>` in `index.html`; de server moet dan nog CORS toestaan.
 
 Elke scan is een betaalde API-aanroep. Opslag van accounts zit nog niet in de server; de app bewaart dan in de browser.
 
@@ -111,7 +111,7 @@ python3 scripts/clean.py
 python3 scripts/enrich.py
 # 3. Distilleerderijen uit Wikidata
 curl -s -G -H "Accept: application/sparql-results+json" --data-urlencode query@scripts/distilleries.rq https://query.wikidata.org/sparql -o data/raw/r2.json
-DRAMSCAN_PHOTOS=0 python3 scripts/dist.py   # alleen de gegevens
+STILLWOOD_PHOTOS=0 python3 scripts/dist.py   # alleen de gegevens
 # 3b. Foto's van distilleerderijen (vrije licentie, met naamsvermelding) als vellen van 4x4 in t/d/
 python3 scripts/dist_photos.py
 # 4. Eén fototegel per product (t/<ean>.webp, hele fles op lichte tegel)

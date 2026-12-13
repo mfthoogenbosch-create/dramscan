@@ -1,11 +1,11 @@
-/* Dramscan service worker: de app werkt ook zonder verbinding.
+/* Stillwood service worker: de app werkt ook zonder verbinding.
    - App-bestanden en lijsten (html, js, css, json): eerst het netwerk, anders de bewaarde versie.
    - Foto's, iconen en lettertypes: eerst de bewaarde versie (ze veranderen niet).
    Bij een nieuwe versie van de app verandert CACHE, zodat oude bestanden opgeruimd worden. */
-const CACHE='dramscan-0.32.0';
+const CACHE='stillwood-0.33.0';
 const SHELL=['./','index.html','css/app.css','css/fonts.css','js/data.js','js/scan-prompt.js','js/platform.js','js/live.js','js/barcode.js','js/app.js','products.json','distilleries.json','manifest.webmanifest','icons/icon-192.png','icons/icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('dramscan-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('stillwood-')||k.startsWith('dramscan-'))&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.pathname.includes('/api/'))return;
