@@ -11,13 +11,11 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 - Geen dubbele flessen meer. Elf voorbeeldflessen (zoals Lagavulin 16 en Ardbeg 10) stonden er ook als product in; ze zijn nu één fles, met de echte foto, barcodes en inhouden. Oude ids in wensenlijst, collectie en scores blijven werken.
 - "Black Label" zonder merk hoort nu bij Johnnie Walker; "Ardbeg Ten Years Old" en "Ardbeg 10" zijn één fles; regionamen in de productnaam (Speyside, Highland) maken geen aparte fles meer. 416 → 407 producten.
 - Prijzen, acties en meldingen die op het product-id staan, verschijnen bij de samengevoegde fles; in beheer staat elke fles ook maar één keer.
+- `scripts/tiles.py` en `scripts/clean.py` geven na elkaar exact hetzelfde `products.json`.
 
 ### Toegevoegd
 - Automatische tests in de repo (`tests/`, `npm test`): 18 browsertests voor app, beheer, prijs melden en goedkeuren, prijsalerts, offline, toegankelijkheid in licht en donker, en onveilige invoer; plus gegevenscontroles (`npm run test:data`).
 - GitHub Actions draait alle tests bij elke push en pull request, met de servertests en een controle dat het opschonen stabiel is.
-
-### Gerepareerd
-- `scripts/tiles.py` en `scripts/clean.py` geven na elkaar exact hetzelfde `products.json`.
 
 ## [0.26.0] - 2026-12-13
 
