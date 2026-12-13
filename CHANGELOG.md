@@ -5,6 +5,15 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-13
+
+### Toegevoegd
+- Prijs melden: bij elke fles kun je een prijs doorgeven die je in een winkel zag (winkel uit de lijst of een nieuwe met naam en plaats, prijs, inhoud, voorraad). Je ziet je eigen melding en de status: wacht op controle, goedgekeurd of niet overgenomen.
+- Beheer → Inzendingen: nieuwe lijst "Prijsmeldingen" met de huidige prijs ernaast en een waarschuwing bij meer dan 30% verschil. Goedkeuren zet de prijs in de app; een onbekende winkel wordt daarbij aangemaakt. Het rode getal bij Inzendingen telt prijsmeldingen mee.
+
+### Gewijzigd
+- Winkelprijzen worden met centen getoond (€ 34,95 in plaats van € 35); een winkel zonder bekende afstand toont geen "0 km".
+
 ## [0.21.0] - 2026-12-13
 
 ### Toegevoegd
@@ -203,7 +212,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.1...v0.19.0

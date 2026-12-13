@@ -120,3 +120,4 @@ body.adm,:root[data-theme] body.adm{background:var(--bg)}
  .imp-t tr.err td{background:none}
  .imp-t tr.same td,.imp-t tr.skip td{opacity:1}.imp-t tr.same,.imp-t tr.skip{opacity:.7}
 }
+.adm td.num{white-space:nowrap}
