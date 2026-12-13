@@ -1,0 +1,13 @@
+{
+  "name": "dramscan",
+  "private": true,
+  "description": "Dramscan: tests van de app (de app zelf heeft geen bouwstap).",
+  "scripts": {
+    "test": "playwright test",
+    "test:data": "node --test tests/data.test.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "axe-core": "^4.10.0"
+  }
+}

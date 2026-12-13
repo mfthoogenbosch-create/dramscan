@@ -115,6 +115,17 @@ python3 scripts/tiles.py
 
 Wikimedia beperkt het aantal verzoeken; `dist.py` wacht dan en gaat verder.
 
+## Automatische tests
+
+```bash
+npm install          # eenmalig: Playwright en axe-core
+npx playwright install chromium   # eenmalig, als er nog geen Chromium is
+npm run test:data    # gegevens: unieke barcodes, foto's aanwezig, alcoholpercentage
+npm test             # app, beheer, offline, toegankelijkheid (licht en donker), beveiliging
+```
+
+De tests staan in `tests/` en draaien de app in Chromium tegen een nagemaakte Claude-omgeving (`tests/mock-claude.js`). Op GitHub draaien ze bij elke push naar `main` en bij elke pull request (`.github/workflows/test.yml`), samen met de servertests en een controle dat `scripts/clean.py` stabiel is.
+
 ## Testen op iPhone en iPad
 
 Zie [docs/TESTPLAN.md](docs/TESTPLAN.md): een afvinklijst van ongeveer 30 minuten per toestel, met een meldformulier voor gevonden fouten.

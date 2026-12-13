@@ -42,9 +42,8 @@ def source(p):
 def main():
     P=json.load(open('products.json'));os.makedirs('t',exist_ok=True);keep=set()
     for p in P:
-        p.pop('img',None)
         e=source(p)
-        if not e:continue
+        if not e:p.pop('img',None);continue
         out=f't/{e}.webp';keep.add(out)
         if not os.path.exists(out):tile(f'img/p/{e}.jpg').save(out,quality=78,method=6)
         p['img']=out
