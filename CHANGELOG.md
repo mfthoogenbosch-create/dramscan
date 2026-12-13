@@ -5,6 +5,19 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-13
+
+### Gewijzigd
+- Productlijst opgeschoond met het nieuwe `scripts/clean.py` (673 → 416 producten):
+  - 59 producten weg die geen whisky zijn: frisdrankmixen en blikjes, gearomatiseerde likeuren (honey, apple, fire), sauzen, koekjes, muesli.
+  - 198 dubbele flessen samengevoegd: dezelfde fles in een andere inhoud is nu één product met alle inhouden (bijv. "5 cl – 1,5 l"). Alle barcodes blijven vindbaar.
+  - Merknamen gelijkgetrokken (JACK DANIEL'S, Jack Daniel‘s → Jack Daniel's) en 28 ontbrekende merken aangevuld uit de naam.
+  - Namen zonder inhoud, percentage of etiketresten ("sans âge 150 cl", "( 36,32 Eur / Liter)", "12-ročná").
+  - Leeftijd uit de naam gehaald waar die erin stond ("Chivas Regal 12").
+  - 79 producten zonder merk of herkenbare naam ("Whisky") staan niet meer in lijsten, maar zijn wel te vinden op barcode.
+- Wensen, collectie en beoordelingen van samengevoegde flessen worden automatisch overgezet naar de samengevoegde fles.
+- Beheer: prijzenimport en zoeken herkennen ook de barcodes van samengevoegde inhouden.
+
 ## [0.18.1] - 2026-12-13
 
 ### Opgelost
@@ -174,7 +187,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.1...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.1...v0.19.0
 [0.18.1]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.16.0...v0.17.0

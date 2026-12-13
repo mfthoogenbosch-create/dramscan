@@ -101,6 +101,8 @@ mkdir -p data/raw img/p img/d
 curl -sL https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz | gunzip | python3 scripts/filt.py
 # 2. Opschonen en productfoto's downloaden
 python3 scripts/prod.py
+# 2b. Opschonen: geen-whisky eruit, merken en namen recht, zelfde fles in andere inhoud samenvoegen
+python3 scripts/clean.py
 # 3. Distilleerderijen uit Wikidata
 curl -s -G -H "Accept: application/sparql-results+json" --data-urlencode query@scripts/distilleries.rq https://query.wikidata.org/sparql -o data/raw/r2.json
 python3 scripts/dist.py          # DRAMSCAN_PHOTOS=0 voor alleen de gegevens
