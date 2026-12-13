@@ -88,3 +88,35 @@ body.adm,:root[data-theme] body.adm{background:var(--bg)}
  .adm nav.tabs,:root[data-theme] .adm nav.tabs{width:250px}
  .adm main{margin-left:250px}
 }
+
+/* prijzenimport */
+.imp{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.imp h3{font-size:22px;margin:0 0 6px}
+.imp-in{display:grid;gap:16px}
+@media(min-width:900px){.imp-in{grid-template-columns:1fr 1.4fr;align-items:stretch}}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;padding:20px;text-align:center;border:2px dashed var(--line);border-radius:var(--r);background:var(--card);cursor:pointer}
+.drop:hover,.drop:focus-within{border-color:var(--sh2)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop svg{width:34px;height:34px;color:var(--sh2)}
+.drop b{font-size:17px}.drop span{font-size:13px;color:var(--mut)}
+.paste textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:14px;resize:vertical}
+.paste .row{margin-top:10px}
+.imp-sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+.imp-sum>span:first-child{margin-right:6px}
+.pill.bad{color:#b3261e;border-color:currentColor;background:transparent}
+:root[data-theme=dark] .pill.bad{color:#ff8a80}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pill.bad{color:#ff8a80}}
+.imp-t small{display:block;color:var(--mut);font-size:12px}
+.imp-t small.why{margin-top:4px}
+.imp-t tr.err td{background:color-mix(in srgb,#b3261e 6%,transparent)}
+.imp-t tr.same td,.imp-t tr.skip td{opacity:.6}
+.imp-act{margin-top:16px;position:sticky;bottom:0;padding:12px 0;background:var(--bg)}
+.imp-t td.num{white-space:nowrap}
+.imp-t .sr-r{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@container (max-width:680px){
+ .imp-t .sr-r{position:static;width:auto;height:auto;clip:auto;color:var(--mut)}
+ .imp-t td:first-child{font-size:14px}
+ .imp-t tr.err{background:color-mix(in srgb,#b3261e 6%,var(--surf));border-color:color-mix(in srgb,#b3261e 35%,var(--line))}
+ .imp-t tr.err td{background:none}
+ .imp-t tr.same td,.imp-t tr.skip td{opacity:1}.imp-t tr.same,.imp-t tr.skip{opacity:.7}
+}
