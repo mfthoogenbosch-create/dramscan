@@ -112,7 +112,7 @@ V.prices=()=>{
   ${list.length?`<div class="wrap"><table class="stack"><thead><tr><th>Product</th><th>Prijs</th><th>Voorraad</th><th>Bijgewerkt</th><th></th></tr></thead><tbody>
   ${list.map(x=>`<tr><td><b>${esc(pname(x.product))}</b></td><td class="num">${eur(x.price)}</td><td>${STOCK[x.stock]||''}</td><td>${esc(x.updated||'')}</td>
    <td><div class="row"><button class="btn sec sm" data-act="editprice" data-id="${esc(x.id)}">Wijzigen</button><button class="btn sm danger" data-act="delprice" data-id="${esc(x.id)}">Verwijderen</button></div></td></tr>`).join('')}
-  </tbody></table></div>`:'<p class="empty">Nog geen prijzen voor deze slijterij.</p>'}</div></div>`;
+  </tbody></table></div>`:'<p class="empty">Nog geen prijzen voor deze slijterij.</p>'}</div></div>${impView()}`;
 };
 V.promos=()=>{
   const day=today();
@@ -156,6 +156,72 @@ function hits(key,val){
     .map(p=>`<button type="button" data-act="pick" data-key="${key}" data-id="${esc(p.id)}">${esc(p.n)}${p.ean?' · '+esc(p.ean):''}</button>`).join('')||'<p class="note">Niets gevonden.</p>';
 }
 
+/* ---------- prijzenimport (CSV of plakken uit Excel) ---------- */
+let IMP=null; // {name, rows:[{line,raw,pid,pname,price,stock,shop,status,msg,old}]}
+const COLS={product:/^(product|naam|fles|artikel|omschrijving|ean|barcode|gtin|id)$/,price:/^(prijs|price|verkoopprijs|bedrag|eur|euro)$/,stock:/^(voorraad|stock|status)$/,shop:/^(slijterij|winkel|shop|filiaal)$/};
+const IMP_TPL='product;prijs;voorraad;slijterij\n5000281005430;39,95;op voorraad;\nLagavulin 16 years;64,99;laatste;\n';
+function splitRow(line,sep){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];
+  if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;else if(c===sep){out.push(cur);cur=''}else cur+=c}
+  out.push(cur);return out.map(v=>v.trim())}
+function parsePrice(v){let t=String(v||'').replace(/[€\s]|EUR/gi,'');if(!t)return null;
+  if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/,/g,'');
+  const n=parseFloat(t);return isFinite(n)&&/^\d+(\.\d+)?$/.test(t)?Math.round(n*100)/100:null}
+function parseStock(v){const t=norm(v);if(!t)return 'in';
+  if(/^(in|ja|yes|op voorraad|voorraad|leverbaar|1)$/.test(t))return 'in';
+  if(/(laatste|bijna|low|weinig|beperkt)/.test(t))return 'low';
+  if(/^(out|nee|no|uitverkocht|niet leverbaar|0)$/.test(t)||/uitverkocht/.test(t))return 'out';return null}
+function matchProduct(v){const raw=String(v||'').trim();if(!raw)return {err:'Geen product'};
+  const list=products().filter(p=>!p.hidden),digits=raw.replace(/\D/g,'');
+  if(/^\d{8,14}$/.test(raw)){const p=list.find(p=>p.ean&&String(p.ean).replace(/^0+/,'')===digits.replace(/^0+/,''));return p?{p,how:'barcode'}:{err:'Barcode niet in de productlijst'}}
+  const byId=list.find(p=>p.id===raw);if(byId)return {p:byId,how:'id'};
+  const n=norm(raw),ex=list.filter(p=>norm(p.n)===n);if(ex.length===1)return {p:ex[0],how:'naam'};
+  if(ex.length>1)return {err:`${ex.length} flessen heten zo (bijv. andere inhoud); gebruik de barcode`};
+  const inc=list.filter(p=>norm(p.n).includes(n)||n.includes(norm(p.n)));
+  if(inc.length===1)return {p:inc[0],how:'deel van naam'};
+  if(inc.length>1)return {err:`Meerdere producten passen (${inc.length}); gebruik de barcode`};
+  return {err:'Product niet gevonden'}}
+function shopFor(v){if(!String(v||'').trim())return priceShop;const n=norm(v);const ex=D.shops.find(s=>s.id===v||norm(s.n)===n);if(ex)return ex.id;const m=D.shops.filter(s=>norm(s.n).includes(n));return m.length===1?m[0].id:null}
+function parseImport(text,name){
+  const lines=String(text).replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length)return {name,rows:[],err:'Het bestand is leeg.'};
+  const first=lines[0],sep=first.includes('\t')?'\t':(first.split(';').length>=first.split(',').length?';':',');
+  let head=splitRow(first,sep).map(h=>norm(h)),idx={};
+  for(const [k,re] of Object.entries(COLS)){const i=head.findIndex(h=>re.test(h));if(i>=0)idx[k]=i}
+  let start=1;if(idx.product==null||idx.price==null){idx={product:0,price:1,stock:2,shop:3};start=parsePrice(splitRow(first,sep)[1])==null?1:0}
+  const seen=new Map(),rows=[];
+  lines.slice(start,start+2000).forEach((l,i)=>{const c=splitRow(l,sep),line=i+start+1;
+    const r={line,raw:c[idx.product]||'',price:parsePrice(c[idx.price]),stock:idx.stock!=null?parseStock(c[idx.stock]):'in',shop:shopFor(idx.shop!=null?c[idx.shop]:''),status:'err'};
+    const m=matchProduct(r.raw);
+    if(m.err)r.msg=m.err;else if(r.price==null||!(r.price>0))r.msg='Prijs ontbreekt of is ongeldig';
+    else if(r.price>10000)r.msg='Prijs boven € 10.000, controleer';else if(!r.stock)r.msg='Voorraad niet herkend (op voorraad / laatste / uitverkocht)';
+    else if(!r.shop)r.msg='Slijterij niet gevonden';
+    if(m.p){r.pid=m.p.id;r.pname=m.p.n;r.how=m.how}
+    if(!r.msg){const key=r.shop+'__'+r.pid;
+      if(seen.has(key)){rows[seen.get(key)].status='skip';rows[seen.get(key)].msg=`Dubbel, regel ${line} telt`}
+      seen.set(key,rows.length);
+      const o=D.prices.find(x=>x.shop===r.shop&&x.product===r.pid);
+      r.old=o;r.status=!o?'new':(o.price===r.price&&o.stock===r.stock)?'same':'upd'}
+    rows.push(r)});
+  return {name,rows,cut:lines.length-start>2000}}
+function impView(){
+  const tpl='data:text/csv;charset=utf-8,'+encodeURIComponent('﻿'+IMP_TPL);
+  const head=`<section class="imp" aria-labelledby="impT"><h3 id="impT">Prijzen importeren</h3>
+  <p class="lead">Lees een prijslijst in van een slijterij. Kolommen: <b>product</b> (barcode of naam), <b>prijs</b>, en eventueel <b>voorraad</b> en <b>slijterij</b>. Zonder slijterij-kolom gaat alles naar <b>${esc(shop(priceShop)?.n||'')}</b>.</p>`;
+  if(!IMP)return head+`<div class="imp-in"><label class="drop"><input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv,text/plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><b>Kies een CSV-bestand</b><span>Uit Excel: Bestand → Opslaan als → CSV</span></label>
+   <div class="paste"><label class="f" for="impText">Of plak de cellen uit Excel</label><textarea id="impText" rows="5" placeholder="product&#9;prijs&#9;voorraad&#10;5000281005430&#9;39,95&#9;op voorraad"></textarea><div class="row"><button class="btn sec" data-act="impparse">Controleren</button><a class="btn sec" download="dramscan-prijzen-voorbeeld.csv" href="${tpl}">Voorbeeldbestand</a></div></div></div></section>`;
+  const R=IMP.rows,cnt=k=>R.filter(r=>r.status===k).length,ok=cnt('new')+cnt('upd');
+  const lab={new:['ok','Nieuw'],upd:['w','Wijzigt'],same:['','Gelijk'],skip:['','Overgeslagen'],err:['bad','Fout']};
+  return head+`<div class="imp-sum"><span><b>${esc(IMP.name)}</b> · ${R.length} regels</span>
+  <span class="pill ok">${cnt('new')} nieuw</span>${cnt('upd')?`<span class="pill w">${cnt('upd')} wijzigen</span>`:''}${cnt('same')+cnt('skip')?`<span class="pill">${cnt('same')+cnt('skip')} ongewijzigd</span>`:''}${cnt('err')?`<span class="pill bad">${cnt('err')} fout</span>`:''}</div>
+  ${IMP.err?`<p class="err">${esc(IMP.err)}</p>`:''}${IMP.cut?'<p class="note">Alleen de eerste 2000 regels zijn ingelezen.</p>':''}
+  ${R.length?`<div class="wrap"><table class="stack imp-t"><thead><tr><th>Regel</th><th>In bestand</th><th>Gevonden product</th><th>Slijterij</th><th>Prijs</th><th>Voorraad</th><th>Resultaat</th></tr></thead><tbody>
+  ${R.map(r=>`<tr class="${r.status}"><td class="num"><span class="sr-r">Regel </span>${r.line}</td><td>${esc(r.raw)}</td><td>${r.pname?`<b>${esc(r.pname)}</b>${r.how&&r.how!=='barcode'&&r.how!=='id'?` <small>op ${esc(r.how)}</small>`:''}`:'–'}</td><td>${esc(shop(r.shop)?.n||'–')}</td>
+   <td class="num">${r.price!=null?eur(r.price):'–'}${r.status==='upd'&&r.old.price!==r.price?`<small> was ${eur(r.old.price)}</small>`:''}</td><td>${STOCK[r.stock]||'–'}</td>
+   <td><span class="pill ${lab[r.status][0]}">${lab[r.status][1]}</span>${r.msg?`<small class="why">${esc(r.msg)}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="row imp-act"><button class="btn" data-act="impgo" ${ok?'':'disabled'}>${ok?`${ok} prijzen opslaan`:'Niets op te slaan'}</button><button class="btn sec" data-act="impcancel">Annuleren</button>${cnt('err')?'<span class="note">Regels met een fout worden niet opgeslagen.</span>':''}</div></section>`;
+}
+
 /* ---------- shell ---------- */
 function render(){
   $('#tabs').innerHTML=C?.admin?TABS.map(([k,l])=>`<button data-go="${k}" ${k===view?'aria-current="page"':''}>${ICO[k]}<span>${l}</span>${k==='subs'&&pending().length?`<span class="n">${pending().length}</span>`:''}</button>`).join(''):'';
@@ -164,12 +230,17 @@ function render(){
   const qi=$('#q');if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const j=$('#q');j.focus();j.setSelectionRange(p,p)};
   const ps=$('#pshop');if(ps)ps.onchange=()=>{priceShop=ps.value;edit=null;render()};
   document.querySelectorAll('[data-pick]').forEach(i=>i.oninput=()=>hits(i.dataset.pick,i.value));
+  const fi=$('#impFile');if(fi)fi.onchange=async()=>{const f=fi.files[0];if(!f)return;
+    if(/\.xlsx?$/i.test(f.name)){toast('Sla het Excel-bestand eerst op als CSV, of plak de cellen hieronder');fi.value='';return}
+    if(f.size>2e6){toast('Bestand is te groot (max 2 MB)');fi.value='';return}
+    const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(buf);
+    IMP=parseImport(t,f.name);render();$('.imp')?.scrollIntoView({block:'start'})};
 }
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-go],[data-act]');if(!t)return;
-  if(t.dataset.go){view=t.dataset.go;edit=null;pick={};render();scrollTo(0,0);return}
+  if(t.dataset.go){view=t.dataset.go;edit=null;pick={};IMP=null;render();scrollTo(0,0);return}
   const a=t.dataset.act,id=t.dataset.id,db=C.db;
   switch(a){
    case 'cancel':edit=null;render();break;
@@ -194,6 +265,10 @@ document.addEventListener('click',e=>{
        await db.doc('shops/'+id).delete()},'Slijterij en haar prijzen verwijderd');break;
    case 'editprice':{const x=D.prices.find(p=>p.id===id);if(!x)break;edit={type:'price',price:x.price,stock:x.stock};pick.price=x.product;render();break}
    case 'delprice':write(()=>db.doc('prices/'+id).delete(),'Prijs verwijderd');break;
+   case 'impparse':{const t=$('#impText').value;if(!t.trim()){toast('Plak eerst een paar regels');break}IMP=parseImport(t,'Geplakte cellen');render();$('.imp')?.scrollIntoView({block:'start'});break}
+   case 'impcancel':IMP=null;render();break;
+   case 'impgo':{const rows=IMP.rows.filter(r=>r.status==='new'||r.status==='upd');if(!rows.length)break;t.disabled=true;t.textContent='Bezig met opslaan…';
+     write(async()=>{for(const r of rows)await db.doc('prices/'+LiveData.priceId(r.shop,r.pid)).set({shop:r.shop,product:r.pid,price:r.price,stock:r.stock,updated:today()})},rows.length+' prijzen opgeslagen').then(()=>{IMP=null;render()});break}
    case 'delpromo':write(()=>db.doc('promos/'+id).delete(),'Actie verwijderd');break;
   }
 });

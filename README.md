@@ -60,6 +60,19 @@ Voor de eigenaar en mensen die als Editor zijn gedeeld. Bereikbaar via Profiel �
 
 De data staat in de gedeelde database van het Claude-platform (paden in `js/live.js`). Toegangsregels: iedereen leest, alleen beheerders schrijven; elke gebruiker schrijft alleen zijn eigen gegevens en inzendingen, en alleen beheerders lezen alle inzendingen. In de versie met eigen server is beheer nog niet beschikbaar.
 
+### Prijzen importeren
+
+Onder **Prijzen** staat "Prijzen importeren". Kies een CSV-bestand (in Excel: Bestand → Opslaan als → CSV) of plak cellen rechtstreeks uit Excel. Kolommen, met of zonder kopregel:
+
+| Kolom | Verplicht | Voorbeeld |
+| --- | --- | --- |
+| product | ja | `5099873089798` (barcode) of `Springbank 15` (naam) |
+| prijs | ja | `39,95`, `€ 1.125,00` of `17.99` |
+| voorraad | nee | `op voorraad`, `laatste`, `uitverkocht` (leeg = op voorraad) |
+| slijterij | nee | naam uit de lijst; leeg = de gekozen slijterij |
+
+Je ziet eerst een controle per regel (nieuw, wijzigt, gelijk, fout met reden). Alleen nieuwe en gewijzigde regels worden opgeslagen. Barcode is het betrouwbaarst: veel flessen delen dezelfde naam met een andere inhoud.
+
 ## Eigen backend (`server/`)
 
 Met de server werkt scannen ook buiten Claude. Hij serveert de app en heeft twee endpoints:

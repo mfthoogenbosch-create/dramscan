@@ -5,6 +5,13 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-13
+
+### Toegevoegd
+- Beheer → Prijzen: prijzen importeren uit een CSV-bestand of door cellen uit Excel te plakken. Herkent kolommen (product/barcode, prijs, voorraad, slijterij), puntkomma, komma of tab, euroteken en Nederlandse notatie (1.125,00), UTF-8 en Windows-codering.
+- Controle vóór opslaan: per regel het gevonden product en de status (nieuw, wijzigt met oude prijs, gelijk, dubbel, fout met reden). Alleen nieuwe en gewijzigde regels worden opgeslagen.
+- Voorbeeldbestand om te downloaden; op de telefoon wordt de controle als kaarten getoond.
+
 ## [0.16.0] - 2026-12-13
 
 ### Gewijzigd
@@ -150,7 +157,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.13.0...v0.14.0
