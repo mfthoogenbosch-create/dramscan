@@ -12,6 +12,7 @@ let C=null;            // {db, uid, admin}
 let D={shops:[],prices:[],promos:[],catalog:[],sponsor:null,subs:[]};
 let PROD=[];           // producten uit products.json
 let view='home',q='',edit=null,priceShop='',pick={};
+const ICO={'home':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', 'subs':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6Z"/></svg>', 'prod':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4l2 3v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3Z"/><path d="M8 12h8v5H8"/></svg>', 'shops':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 4h18l-1 6H4Z"/><path d="M10 20v-5h4v5"/></svg>', 'prices':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9Z"/><circle cx="8" cy="8" r="1.5"/></svg>', 'promos':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>', 'sponsor':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10Z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>'};
 const TABS=[['home','Overzicht'],['subs','Inzendingen'],['prod','Producten'],['shops','Slijterijen'],['prices','Prijzen'],['promos','Acties'],['sponsor','Sponsoring']];
 const STOCK={in:'Op voorraad',low:'Laatste flessen',out:'Uitverkocht'};
 
@@ -62,13 +63,13 @@ V.prod=()=>{
   const ql=norm(q);
   const r=products().filter(p=>!ql||norm(p.n+' '+p.d+' '+(p.ean||'')+' '+p.id).includes(ql));
   return `<h2>Producten</h2><p class="lead">Corrigeer gegevens of verberg een product. Correcties overschrijven de bron; "Herstellen" haalt ze weg.</p>
-  ${edit?.type==='prod'?prodForm(prod(edit.id)):''}
+  <div class="${edit?.type==='prod'?'split':''}">${edit?.type==='prod'?'<div class="sp-f">'+prodForm(prod(edit.id))+'</div>':''}<div class="sp-l">
   <input type="search" id="q" placeholder="Zoek op naam, merk of barcode" value="${esc(q)}" aria-label="Zoek product">
   <div class="wrap" style="margin-top:10px"><table class="stack"><thead><tr><th>Product</th><th>Merk</th><th>Soort/regio</th><th>ABV</th><th>Status</th><th></th></tr></thead><tbody>
   ${r.slice(0,60).map(p=>`<tr><td><b>${esc(p.n)}</b>${p.ean?`<br><span class="note">${esc(p.ean)}</span>`:''}</td><td>${esc(p.d)}</td><td>${esc(p.reg)}</td><td>${p.abv?esc(p.abv)+'%':''}</td>
    <td>${p.hidden?'<span class="pill w">Verborgen</span>':p.approved?'<span class="pill ok">Ingestuurd</span>':p.fixed?'<span class="pill">Gecorrigeerd</span>':p.demo?'<span class="pill">Voorbeeld</span>':''}</td>
    <td><button class="btn sec sm" data-act="editprod" data-id="${esc(p.id)}">Bewerken</button></td></tr>`).join('')}
-  </tbody></table></div>${r.length>60?`<p class="note">${r.length-60} meer; verfijn je zoekopdracht.</p>`:''}`;
+  </tbody></table></div>${r.length>60?`<p class="note">${r.length-60} meer; verfijn je zoekopdracht.</p>`:''}</div></div>`;
 };
 function prodForm(p){
   if(!p)return'';
@@ -80,12 +81,12 @@ function prodForm(p){
   ${p.fixed||p.approved?`<button class="btn danger" type="button" data-act="resetprod" data-id="${esc(p.id)}">${p.approved?'Uit catalogus halen':'Herstellen'}</button>`:''}</div></form>`;
 }
 V.shops=()=>`<h2>Slijterijen</h2><p class="lead">Winkels waarvan de app prijs en voorraad toont. Inactieve winkels blijven bewaard maar zijn onzichtbaar.</p>
-  ${shopForm(edit?.type==='shop'?shop(edit.id):null)}
+  <div class="split"><div class="sp-f">${shopForm(edit?.type==='shop'?shop(edit.id):null)}</div><div class="sp-l">
   ${D.shops.length?`<div class="wrap"><table class="stack"><thead><tr><th>Naam</th><th>Plaats</th><th>Afstand</th><th>Prijzen</th><th>Status</th><th></th></tr></thead><tbody>
   ${D.shops.slice().sort((a,b)=>String(a.n).localeCompare(b.n)).map(s=>`<tr><td><b>${esc(s.n)}</b></td><td>${esc(s.c)}</td><td class="num">${esc(String(s.km??'').replace('.',','))} km</td><td class="num">${D.prices.filter(x=>x.shop===s.id).length}</td>
    <td>${s.active===false?'<span class="pill">Inactief</span>':'<span class="pill ok">Actief</span>'}</td>
    <td><div class="row"><button class="btn sec sm" data-act="editshop" data-id="${esc(s.id)}">Bewerken</button><button class="btn sm danger" data-act="delshop" data-id="${esc(s.id)}">Verwijderen</button></div></td></tr>`).join('')}
-  </tbody></table></div>`:'<p class="empty">Nog geen slijterijen.</p>'}
+  </tbody></table></div>`:'<p class="empty">Nog geen slijterijen.</p>'}</div></div>
   <p class="note">Afstand is voorlopig een vaste waarde vanaf de startregio; met locatie van de gebruiker wordt dit later echte afstand.</p>`;
 function shopForm(s){
   return `<form class="form" id="fshop" data-id="${esc(s?.id||'')}"><h3 class="full" style="font-size:20px">${s?'Slijterij bewerken':'Slijterij toevoegen'}</h3>
@@ -101,34 +102,34 @@ V.prices=()=>{
   if(!shop(priceShop))priceShop=D.shops[0].id;
   const list=D.prices.filter(x=>x.shop===priceShop).sort((a,b)=>pname(a.product).localeCompare(pname(b.product)));
   return `<h2>Prijzen</h2><p class="lead">Prijs en voorraad per slijterij. De app toont alleen flessen die op voorraad zijn of bijna op.</p>
-  <label class="f" for="pshop">Slijterij</label><select id="pshop">${D.shops.map(s=>`<option value="${esc(s.id)}" ${s.id===priceShop?'selected':''}>${esc(s.n)} (${esc(s.c)})</option>`).join('')}</select>
+  <div class="split"><div class="sp-f"><label class="f" for="pshop">Slijterij</label><select id="pshop">${D.shops.map(s=>`<option value="${esc(s.id)}" ${s.id===priceShop?'selected':''}>${esc(s.n)} (${esc(s.c)})</option>`).join('')}</select>
   <form class="form" id="fprice"><h3 class="full" style="font-size:20px">Prijs invoeren of wijzigen</h3>
   <div class="full">${picker('price')}</div>
   <div><label class="f" for="pr_p">Prijs (€)</label><input type="number" id="pr_p" min="0" step="0.01" inputmode="decimal" value="${esc(edit?.type==='price'?edit.price:'')}"></div>
   <div><label class="f" for="pr_s">Voorraad</label><select id="pr_s">${Object.entries(STOCK).map(([k,l])=>`<option value="${k}" ${edit?.type==='price'&&edit.stock===k?'selected':''}>${l}</option>`).join('')}</select></div>
   <p class="err" id="pr_err"></p>
-  <div class="act"><button class="btn" type="submit">Opslaan</button></div></form>
+  <div class="act"><button class="btn" type="submit">Opslaan</button></div></form></div><div class="sp-l">
   ${list.length?`<div class="wrap"><table class="stack"><thead><tr><th>Product</th><th>Prijs</th><th>Voorraad</th><th>Bijgewerkt</th><th></th></tr></thead><tbody>
   ${list.map(x=>`<tr><td><b>${esc(pname(x.product))}</b></td><td class="num">${eur(x.price)}</td><td>${STOCK[x.stock]||''}</td><td>${esc(x.updated||'')}</td>
    <td><div class="row"><button class="btn sec sm" data-act="editprice" data-id="${esc(x.id)}">Wijzigen</button><button class="btn sm danger" data-act="delprice" data-id="${esc(x.id)}">Verwijderen</button></div></td></tr>`).join('')}
-  </tbody></table></div>`:'<p class="empty">Nog geen prijzen voor deze slijterij.</p>'}`;
+  </tbody></table></div>`:'<p class="empty">Nog geen prijzen voor deze slijterij.</p>'}</div></div>`;
 };
 V.promos=()=>{
   const day=today();
   return `<h2>Acties</h2><p class="lead">Kortingsacties van slijterijen. Meer dan ${LiveData.MAX_PCT}% korting op alcohol is buiten de horeca niet toegestaan (Alcoholwet) en kan hier niet worden opgeslagen.</p>
-  ${D.shops.length?`<form class="form" id="fpromo"><h3 class="full" style="font-size:20px">Actie toevoegen</h3>
+  <div class="split"><div class="sp-f">${D.shops.length?`<form class="form" id="fpromo"><h3 class="full" style="font-size:20px">Actie toevoegen</h3>
   <div class="full">${picker('promo')}</div>
   <div><label class="f" for="pm_s">Slijterij</label><select id="pm_s">${D.shops.map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join('')}</select></div>
   <div><label class="f" for="pm_pct">Korting %</label><input type="number" id="pm_pct" min="1" max="100" step="1" inputmode="numeric"></div>
   <div><label class="f" for="pm_from">Van</label><input type="date" id="pm_from" value="${day}"></div>
   <div><label class="f" for="pm_to">Tot en met</label><input type="date" id="pm_to"></div>
   <p class="err" id="pm_err"></p>
-  <div class="act"><button class="btn" type="submit">Actie opslaan</button></div></form>`:'<p class="empty">Voeg eerst een slijterij toe.</p>'}
+  <div class="act"><button class="btn" type="submit">Actie opslaan</button></div></form>`:'<p class="empty">Voeg eerst een slijterij toe.</p>'}</div><div class="sp-l">
   ${D.promos.length?`<div class="wrap"><table class="stack"><thead><tr><th>Product</th><th>Slijterij</th><th>Korting</th><th>Periode</th><th>Status</th><th></th></tr></thead><tbody>
   ${D.promos.map(x=>`<tr><td><b>${esc(pname(x.product))}</b></td><td>${esc(shop(x.shop)?.n||'?')}</td><td class="num">${esc(x.pct)}%</td><td>${esc(x.from||'')} – ${esc(x.to||'open')}</td>
    <td>${+x.pct>LiveData.MAX_PCT?'<span class="pill w">Te hoog, verborgen</span>':LiveData.promoActive(x,day)?'<span class="pill ok">Actief</span>':'<span class="pill">Niet actief</span>'}</td>
    <td><button class="btn sm danger" data-act="delpromo" data-id="${esc(x.id)}">Verwijderen</button></td></tr>`).join('')}
-  </tbody></table></div>`:'<p class="empty">Geen acties.</p>'}`;
+  </tbody></table></div>`:'<p class="empty">Geen acties.</p>'}</div></div>`;
 };
 V.sponsor=()=>{
   const s=D.sponsor;
@@ -157,8 +158,9 @@ function hits(key,val){
 
 /* ---------- shell ---------- */
 function render(){
-  $('#tabs').innerHTML=C?.admin?TABS.map(([k,l])=>`<button data-go="${k}" ${k===view?'aria-current="page"':''}>${l}${k==='subs'&&pending().length?`<span class="n">${pending().length}</span>`:''}</button>`).join(''):'';
+  $('#tabs').innerHTML=C?.admin?TABS.map(([k,l])=>`<button data-go="${k}" ${k===view?'aria-current="page"':''}>${ICO[k]}<span>${l}</span>${k==='subs'&&pending().length?`<span class="n">${pending().length}</span>`:''}</button>`).join(''):'';
   $('#main').innerHTML=V[view]();
+  document.querySelectorAll('#main table.stack').forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
   const qi=$('#q');if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const j=$('#q');j.focus();j.setSelectionRange(p,p)};
   const ps=$('#pshop');if(ps)ps.onchange=()=>{priceShop=ps.value;edit=null;render()};
   document.querySelectorAll('[data-pick]').forEach(i=>i.oninput=()=>hits(i.dataset.pick,i.value));
