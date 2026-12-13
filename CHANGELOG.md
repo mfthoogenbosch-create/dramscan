@@ -5,6 +5,13 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-13
+
+### Gerepareerd
+- Geen dubbele flessen meer. Elf voorbeeldflessen (zoals Lagavulin 16 en Ardbeg 10) stonden er ook als product in; ze zijn nu één fles, met de echte foto, barcodes en inhouden. Oude ids in wensenlijst, collectie en scores blijven werken.
+- "Black Label" zonder merk hoort nu bij Johnnie Walker; "Ardbeg Ten Years Old" en "Ardbeg 10" zijn één fles; regionamen in de productnaam (Speyside, Highland) maken geen aparte fles meer. 416 → 407 producten.
+- Prijzen, acties en meldingen die op het product-id staan, verschijnen bij de samengevoegde fles; in beheer staat elke fles ook maar één keer.
+
 ### Toegevoegd
 - Automatische tests in de repo (`tests/`, `npm test`): 18 browsertests voor app, beheer, prijs melden en goedkeuren, prijsalerts, offline, toegankelijkheid in licht en donker, en onveilige invoer; plus gegevenscontroles (`npm run test:data`).
 - GitHub Actions draait alle tests bij elke push en pull request, met de servertests en een controle dat het opschonen stabiel is.
@@ -251,7 +258,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.23.0...v0.24.0

@@ -17,7 +17,8 @@ const TABS=[['home','Overzicht'],['subs','Inzendingen'],['prod','Producten'],['s
 const STOCK={in:'Op voorraad',low:'Laatste flessen',out:'Uitverkocht'};
 
 /* ---------- data ---------- */
-const base=()=>[...CAT.map(b=>({id:b.id,n:b.n,d:b.d,reg:b.reg,age:b.age,abv:b.abv,demo:true})),...PROD];
+let CATX={};
+const base=()=>[...CAT.map(b=>({id:b.id,n:b.n,d:b.d,reg:b.reg,age:b.age,abv:b.abv,ean:b.ean,alt:CATX[b.id]||[],demo:true})),...PROD];
 const products=()=>{
   const cat=new Map(D.catalog.map(c=>[c.id,c]));
   const list=base().map(b=>{const c=cat.get(b.id);return c&&!c.new?{...b,...c,id:b.id,hidden:!!c.hidden,fixed:true}:b});
@@ -353,6 +354,9 @@ V.loaderr=()=>`<div class="gate"><h2>Laden mislukt</h2><p>De beheerdata kon niet
   try{
     const [,p]=await Promise.all([loadAll(),fetch('products.json').then(r=>r.json()).catch(()=>[])]);
     PROD=p.map(x=>({id:'p'+x.ean,n:x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n,d:x.brand,reg:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,alt:x.alt||[],generic:!!x.generic}));
+    /* Voorbeeldfles en echt product met dezelfde barcode zijn één fles (zoals in de app). */
+    const ce=new Map(CAT.filter(c=>c.ean).map(c=>[c.ean,c.id]));
+    PROD=PROD.filter(b=>{const id=ce.get(b.ean);if(!id)return true;CATX[id]=b.alt;return false});
   }catch(e){view='loaderr'}
   render();
 })();
