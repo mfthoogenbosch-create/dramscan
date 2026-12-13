@@ -5,6 +5,15 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-13
+
+### Toegankelijkheid
+- Vensters (fles, beoordelen, filters) hebben een naam voor schermlezers, zetten de focus erin, maken de achtergrond onbereikbaar zolang ze open zijn en geven de focus bij sluiten terug aan de knop waarmee je ze opende.
+- Kennismaking: focus start op "Volgende", bladeren kan met de pijltoetsen, de rest van de app is onbereikbaar tot je verder gaat. De leeftijdsvraag zet de focus op het eerste veld.
+- Beoordelingsschuif leest score én woord voor ("88, Uitstekend").
+- "Minder beweging" in iOS zet animaties en vloeiend scrollen uit; hoog-contrastmodus krijgt zichtbare randen.
+- Gecontroleerd met axe-core (WCAG 2.2 AA) op alle schermen, licht en donker: geen fouten meer. Contrast van hulpteksten voldoet.
+
 ### Toegevoegd
 - `docs/TESTPLAN.md`: testplan voor echte iPhone en iPad (eerste start, navigatie, camera, zoeken, beoordelen, beginscherm, beheer, toegankelijkheid) met meldformulier.
 
@@ -160,7 +169,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.14.0...v0.15.0
