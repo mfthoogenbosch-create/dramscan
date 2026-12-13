@@ -12,6 +12,8 @@ Werktitel; merkcheck volgt.
 - `js/app.js`: schermen en logica. `js/data.js`: voorbeelddata. `js/platform.js`: opslag en herkenning per omgeving. `js/scan-prompt.js`: de herkenningsprompt, gedeeld met de server.
 - `products.json`: 673 echte whiskyflessen met barcode, merk, soort, ABV, inhoud en foto, uit Open Food Facts.
 - `distilleries.json`: 291 whiskydistilleerderijen met land, streek of eiland, oprichtingsjaar en eigenaar, uit Wikidata. Foto's uit Wikimedia Commons volgen.
+- `docs/PRIVACY.md`: privacy en regels voor alcoholreclame, met wat er voor de lancering nog moet.
+- `fonts/`: zelf gehoste lettertypes (SIL Open Font License).
 - `sw.js`: service worker voor offline gebruik (alleen buiten Claude). Verhoog `CACHE` bij elke release.
 - `t/`: één kleine fototegel per product (`<ean>.webp`, 200×260), gemaakt met `python3 scripts/tiles.py`; de app laadt ze pas als ze in beeld komen.
 - `scripts/`: de scripts waarmee de data is opgehaald en opgeschoond.
