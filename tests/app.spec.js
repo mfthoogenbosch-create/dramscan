@@ -66,3 +66,19 @@ test('oude ids van samengevoegde flessen blijven werken',async({page})=>{
   await page.click('#nav [data-tab=wish]');
   await expect(page.locator('#main')).toContainText('Lagavulin 16');
 });
+
+test('zoeken in gewone taal: smaak, leeftijd, prijs en soort',async({page})=>{
+  await openApp(page);
+  const rook=await search(page,'rokerig');
+  expect(rook.slice(0,3).join()).toMatch(/Lagavulin|Ardbeg|Laphroaig/);
+  await expect(page.locator('.qwhy')).toContainText('rook');
+  expect(rook.join()).not.toMatch(/Glenfarclas/);
+  const twaalf=await search(page,'12 jaar');expect(twaalf.length).toBeGreaterThan(5);
+  expect(twaalf.every(n=>/12/.test(n))).toBe(true);
+  expect((await search(page,'islay 12')).every(n=>/12/.test(n))).toBe(true);
+  const bourbon=await search(page,'bourbon');expect(bourbon[0]).toMatch(/Bourbon|Turkey|Beam|Bulleit|Maker|Buffalo|Knob|Four Roses|Woodford/);
+  const prijs=await search(page,'onder 60 euro');expect(prijs.length).toBeGreaterThan(0);
+  await expect(page.locator('.qwhy')).toContainText('tot € 60');
+  expect(await search(page,'onder 5 euro')).toEqual([]);
+  await expect(page.locator('#res .empty')).toContainText('bekende prijs');
+});
