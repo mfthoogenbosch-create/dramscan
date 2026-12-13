@@ -5,6 +5,16 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-13
+
+### Toegevoegd
+- Foto's bij 136 van de 291 distilleerderijen, in de lijst en bovenaan de detailpagina. Alleen foto's met een vrije licentie (CC, publiek domein) van Wikimedia Commons; onder elke foto staan fotograaf, licentie en een link naar de bron.
+- `scripts/dist_photos.py` haalt de foto's op (via de Wikidata-SPARQL-dienst en de Commons-API), bewaart de licentiegegevens in `data/raw/commons.json` en maakt tegels van 400×250 in `t/d/`. Wikimedia beperkt het aantal downloads; opnieuw draaien vult de rest aan.
+- Gegevenstest: elke distilleerderijfoto bestaat en heeft fotograaf, vrije licentie en bronlink.
+
+### Gewijzigd
+- De tekst "Foto's volgen" bij distilleerderijen is vervangen door de bronvermelding.
+
 ## [0.29.0] - 2026-12-13
 
 ### Toegevoegd
@@ -278,7 +288,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.26.0...v0.27.0

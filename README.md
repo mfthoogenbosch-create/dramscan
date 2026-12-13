@@ -110,12 +110,14 @@ python3 scripts/clean.py
 python3 scripts/enrich.py
 # 3. Distilleerderijen uit Wikidata
 curl -s -G -H "Accept: application/sparql-results+json" --data-urlencode query@scripts/distilleries.rq https://query.wikidata.org/sparql -o data/raw/r2.json
-python3 scripts/dist.py          # DRAMSCAN_PHOTOS=0 voor alleen de gegevens
+DRAMSCAN_PHOTOS=0 python3 scripts/dist.py   # alleen de gegevens
+# 3b. Foto's van distilleerderijen (vrije licentie, met naamsvermelding) als tegels in t/d/
+python3 scripts/dist_photos.py
 # 4. Eén fototegel per product (t/<ean>.webp, hele fles op lichte tegel)
 python3 scripts/tiles.py
 ```
 
-Wikimedia beperkt het aantal verzoeken; `dist.py` wacht dan en gaat verder.
+Wikimedia beperkt het aantal verzoeken. `dist_photos.py` slaat een foto over als de server weigert; draai het later nog eens om de rest aan te vullen (licentiegegevens staan dan al in de cache).
 
 ## Automatische tests
 
