@@ -5,6 +5,13 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
+### Toegevoegd
+- Startscherm: "Ontdek per regio" met gekleurde regiotegels (tik = zoeken op die regio) en een schuifbare rij "Hoogst gewaardeerd" met flessenkaarten.
+- Scores als ring in zoekresultaten, kaarten en op de flespagina.
+- Bij prijzen in de buurt springt de laagste prijs eruit met een label en groene prijs.
+
 ## [0.7.0] - 2026-12-13
 
 ### Toegevoegd
@@ -77,7 +84,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.4.0...v0.5.0
