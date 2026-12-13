@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.18.0';
+const VERSION='0.18.1';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -496,7 +496,10 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab],[data-open],[data-act],[data-sort],[data-ps],[data-tag],[data-mode],[data-dist]');if(!t)return;
   if(t.dataset.mode){mode=t.dataset.mode;more=60;render();return}
   if(t.dataset.dist){showDist(t.dataset.dist);return}
-  if(t.dataset.tab){tab=t.dataset.tab;closeSheet();render();scrollTo(0,0);return}
+  if(t.dataset.tab){
+    // De ronde scanknop in de navigatie opent direct de camera (in dezelfde tik, anders blokkeert iOS dat).
+    if(t.dataset.tab==='scan'&&t.closest('#nav'))$('#file').click();
+    tab=t.dataset.tab;closeSheet();render();scrollTo(0,0);return}
   if(t.dataset.open){if(t.dataset.rec||tab==='scan')addRecent(t.dataset.open);showBottle(t.dataset.open);if(tab==='scan')render();return}
   if(t.dataset.sort){sort=t.dataset.sort;render();return}
   if(t.dataset.ps){psort=t.dataset.ps;showBottle(open);return}

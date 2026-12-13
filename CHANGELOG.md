@@ -5,6 +5,11 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-13
+
+### Opgelost
+- De ronde scanknop onderin opent nu direct de camera, vanaf elk tabblad. Eerder schakelde hij alleen naar de startpagina en deed hij daar niets.
+
 ## [0.18.0] - 2026-12-13
 
 ### Toegankelijkheid
@@ -169,7 +174,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.1...HEAD
+[0.18.1]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.15.0...v0.16.0

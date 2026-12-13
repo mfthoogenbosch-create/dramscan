@@ -39,6 +39,7 @@ Dit plan vult aan wat in de browser al automatisch getest wordt. Op een echt toe
 | # | Doe dit | Verwacht |
 | --- | --- | --- |
 | C1 | Tik op "Scan etiket" | De camera opent direct. De eerste keer vraagt iOS om toestemming. |
+| C1b | Tik op de ronde scanknop onderin, vanaf elk tabblad | De camera opent direct. |
 | C2 | Weiger toestemming of tik in de camera op "Annuleer" | Je staat weer op de startpagina en kunt Zoeken gebruiken. Er blijft geen leeg of vastgelopen scherm achter. |
 | C3 | Geef toestemming en fotografeer een fles in goed licht | Je ziet de voortgangsstappen en daarna de fles of een paar kandidaten. |
 | C4 | Fotografeer in slecht licht of schuin | Er komt een resultaat met lagere zekerheid, of een nette foutmelding. |
