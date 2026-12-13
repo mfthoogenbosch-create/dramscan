@@ -22,3 +22,7 @@ test('voorbeeldflessen verwijzen naar een bestaand product',()=>{
   const src=fs.readFileSync(R('js/data.js'),'utf8');const eans=[...src.matchAll(/ean:'(\d+)'/g)].map(m=>m[1]);
   const have=new Set(P.map(p=>p.ean));assert.deepStrictEqual(eans.filter(e=>!have.has(e)),[]);
 });
+test('elke distilleerderijfoto bestaat en heeft naamsvermelding',()=>{
+  const bad=D.filter(d=>d.photo).filter(d=>!fs.existsSync(R(d.photo.src))||!d.photo.by||!/CC|public domain|PD|GFDL/i.test(d.photo.license)||!/^https:\/\/commons\.wikimedia\.org\//.test(d.photo.page));
+  assert.deepStrictEqual(bad.map(d=>d.name),[]);
+});
