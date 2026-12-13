@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.30.0';
+const VERSION='0.30.1';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -27,7 +27,7 @@ function spr(r,w,ar,rad=10){
   return `<span aria-hidden="true" style="display:block;flex:none;width:${w};aspect-ratio:${ar};border-radius:${rad}px;background:#f6f1ec url('${esc(r.f)}') ${x}% ${y}%/${r.cols*100}% ${r.rows*100}% no-repeat"></span>`;
 }
 const STILL='<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="var(--card)"/><path d="M14 36h16v-3c0-6-4-9-4-13v-3h3l6-5" fill="none" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 36h20" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round"/><path d="M18 17v3c0 4-4 7-4 13" fill="none" stroke="var(--sh2)" stroke-width="2.2" stroke-linecap="round"/></svg>';
-const dthumb=d=>d.photo?spr(d.photo.src,'44px','400/250',8):STILL;
+const dthumb=d=>d.photo?spr(d.photo,'44px','400/250',8):STILL;
 const dkey=d=>d._k??=norm(d.name).replace(/\b(distillery|distilleries|distillerie|destillerie|single malt|whisky|whiskey|scotch|co|ltd)\b/g,' ').replace(/\s+/g,' ').trim();
 const dplace=d=>[d.area,d.region,d.country].filter((v,i,a)=>v&&a.indexOf(v)===i);
 function distOf(b){if(!DIST.length)return null;const k=' '+norm(b.d+' '+b.n)+' ';return DIST.find(d=>{const w=dkey(d);return w.length>3&&k.includes(' '+w+' ')})||null}
@@ -480,7 +480,7 @@ function showDist(id){
   const d=DIST.find(x=>x.id===id);if(!d)return;
   const bs=list().filter(b=>distOf(b)===d).slice(0,12);
   const ln=(u,t)=>u&&/^https:\/\//.test(u)?`<a class="btn sec sm" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
-  sheet(`${d.photo?`${spr(d.photo.src,'100%','400/250',16)}
+  sheet(`${d.photo?`${spr(d.photo,'100%','400/250',16)}
   <p class="note" style="margin:4px 0 0">Foto: ${esc(d.photo.by)} · ${esc(d.photo.license)} · <a href="${esc(d.photo.page)}" style="color:inherit">Wikimedia Commons</a></p>
   <h2 style="font-size:30px;margin:14px 0 4px">${esc(d.name)}</h2>
   <p class="note" style="margin:0">${dplace(d).map(esc).join(' · ')}</p>`:`<div class="dhead"><div><small>Distilleerderij</small><h2>${esc(d.name)}</h2><p>${dplace(d).map(esc).join(' · ')}</p></div><svg class="still" viewBox="0 0 170 120" aria-hidden="true"><defs><linearGradient id="cu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e59a5a"/><stop offset=".55" stop-color="#b8612b"/><stop offset="1" stop-color="#6e3313"/></linearGradient></defs><ellipse cx="72" cy="114" rx="56" ry="4" fill="rgba(0,0,0,.25)"/><rect x="138" y="34" width="16" height="74" rx="4" fill="#8c8f93"/><rect x="141" y="34" width="4" height="74" fill="rgba(255,255,255,.3)"/><path d="M73 22Q76 10 90 10L142 36" fill="none" stroke="url(#cu)" stroke-width="5" stroke-linecap="round"/><path d="M66 48Q68 30 70 22h7q2 8 4 26Z" fill="url(#cu)"/><path d="M42 112Q22 112 22 92Q22 66 54 58Q64 55 66 46H81Q83 55 93 58Q125 66 125 92Q125 112 105 112Z" fill="url(#cu)"/><path d="M34 90Q34 70 56 63" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="4" stroke-linecap="round"/><g fill="rgba(0,0,0,.22)"><circle cx="30" cy="96" r="1.4"/><circle cx="39" cy="96" r="1.4"/><circle cx="48" cy="96" r="1.4"/><circle cx="57" cy="96" r="1.4"/><circle cx="66" cy="96" r="1.4"/><circle cx="75" cy="96" r="1.4"/><circle cx="84" cy="96" r="1.4"/><circle cx="93" cy="96" r="1.4"/><circle cx="102" cy="96" r="1.4"/><circle cx="111" cy="96" r="1.4"/><circle cx="120" cy="96" r="1.4"/></g><rect x="58" y="78" width="30" height="12" rx="2" fill="#3a1a0c" opacity=".55"/></svg></div>`}

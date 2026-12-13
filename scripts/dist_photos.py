@@ -1,6 +1,6 @@
-"""Foto's bij distilleerderijen: Wikidata-afbeelding (P18) -> Commons-licentie en maker -> t/d/<Q>.webp (400x250).
+"""Foto's bij distilleerderijen: Wikidata-afbeelding (P18) -> Commons-licentie en maker -> tegel van 400x250 in een vel t/d/s<n>.webp.
 
-Alleen vrije licenties (CC, publiek domein, GFDL). Naamsvermelding staat in distilleries.json (photo.by/license/page)
+Tegels van 400x250 komen samen in vellen van 4x4 (t/d/s<n>.webp). Alleen vrije licenties (CC, publiek domein, GFDL). Naamsvermelding staat in distilleries.json (photo.by/license/page)
 en wordt in de app bij de foto getoond. Originelen in img/d (niet in git); opnieuw draaien haalt alleen wat ontbreekt.
 Gebruik: python3 scripts/dist_photos.py
 """
@@ -43,7 +43,7 @@ for i in range(0, len(files_todo), 40):
     time.sleep(1)
     json.dump(meta, open(CACHE, 'w'), ensure_ascii=False, indent=0)
 os.makedirs('img/d', exist_ok=True); os.makedirs('t/d', exist_ok=True)
-ok = 0
+ok = 0; tiles = []; COLS = ROWS = 4
 for d in D:
     d.pop('photo', None)
     f = img.get(d['id']); m = meta.get(f) if f else None
@@ -55,14 +55,18 @@ for d in D:
             if data[:3] != b'\xff\xd8\xff' and data[:4] != b'\x89PNG': continue
             open(raw, 'wb').write(data); time.sleep(2)
         except Exception as e: print('mislukt', d['name'], e); continue
-    out = f"t/d/{d['id']}.webp"
     try:
-        im = ImageOps.fit(ImageOps.exif_transpose(Image.open(raw)).convert('RGB'), (W, H), Image.LANCZOS, centering=(.5, .45))
-        im.save(out, quality=74, method=6)
+        tiles.append((d, ImageOps.fit(ImageOps.exif_transpose(Image.open(raw)).convert('RGB'), (W, H), Image.LANCZOS, centering=(.5, .45))))
     except Exception as e: print('kapot', d['name'], e); continue
-    d['photo'] = {'src': out, 'by': m['by'], 'license': m['license'], 'page': m['page']}; ok += 1
-keep = {d['photo']['src'] for d in D if d.get('photo')}
-for f in os.listdir('t/d'):
-    if 't/d/' + f not in keep: os.remove('t/d/' + f)
+    d['photo'] = {'by': m['by'], 'license': m['license'], 'page': m['page']}; ok += 1
+# Tegels samen in vellen van 4x4: het artifact mag maximaal 512 bestanden hebben.
+for f in os.listdir('t/d'): os.remove('t/d/' + f)
+for n in range(0, len(tiles), COLS * ROWS):
+    part = tiles[n:n + COLS * ROWS]; rows = -(-len(part) // COLS); cols = COLS if rows > 1 else len(part)
+    sheet = Image.new('RGB', (cols * W, rows * H), (246, 241, 236)); f = f"t/d/s{n // (COLS * ROWS)}.webp"
+    for k, (d, im) in enumerate(part):
+        sheet.paste(im, ((k % cols) * W, (k // cols) * H))
+        d['photo'] = {'f': f, 'cols': cols, 'rows': rows, 'c': k % cols, 'r': k // cols, **d['photo']}
+    sheet.save(f, quality=72, method=6)
 json.dump(D, open('distilleries.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(ok, "foto's")

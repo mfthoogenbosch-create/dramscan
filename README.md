@@ -111,7 +111,7 @@ python3 scripts/enrich.py
 # 3. Distilleerderijen uit Wikidata
 curl -s -G -H "Accept: application/sparql-results+json" --data-urlencode query@scripts/distilleries.rq https://query.wikidata.org/sparql -o data/raw/r2.json
 DRAMSCAN_PHOTOS=0 python3 scripts/dist.py   # alleen de gegevens
-# 3b. Foto's van distilleerderijen (vrije licentie, met naamsvermelding) als tegels in t/d/
+# 3b. Foto's van distilleerderijen (vrije licentie, met naamsvermelding) als vellen van 4x4 in t/d/
 python3 scripts/dist_photos.py
 # 4. Eén fototegel per product (t/<ean>.webp, hele fles op lichte tegel)
 python3 scripts/tiles.py
