@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.10.0';
+const VERSION='0.11.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -141,15 +141,15 @@ V.scan=()=>{
   let body='';
   if(scanState){
     const st=scanState;
-    body=`<div class="sec-t"><h3>Je scan</h3><button class="btn sec sm" data-act="clearscan">Wissen</button></div>
-    <img class="prev" src="${st.url}" alt="Je foto">`;
-    if(st.status==='busy')body+=`<div class="bigv" style="text-align:center;margin-top:12px"><div class="spin"></div><span>Etiket lezen: fles, leeftijd, ABV en bottelaar…</span></div>`;
-    else if(st.status==='err')body+=`<p class="note" style="color:var(--warn)">${esc(st.msg)}</p>`;
+    body=`<div class="sec-t"><h3>Je scan</h3><button class="link" data-act="clearscan">Wissen</button></div>
+    <div class="vf${st.status==='busy'?' busy':''}"><img src="${esc(st.url)}" alt="Je foto"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>${st.status==='busy'?'<i class="line"></i>':''}</div>`;
+    if(st.status==='busy')body+=`<div class="steps" role="status"><div class="spin sm"></div><div><b>Etiket lezen…</b><span>Fles, leeftijd, alcoholpercentage en bottelaar</span></div></div>`;
+    else if(st.status==='err')body+=`<div class="alert" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><div><b>Dat lukte niet</b><p>${esc(st.msg)}</p><div class="row"><button class="btn sm" data-act="pick">Opnieuw scannen</button><button class="btn sec sm" data-tab="search">Zoeken</button></div></div></div>`;
     else{
       const r=st.res;
-      body+=`<p class="note">Gelezen op het etiket: ${esc(r.read||'—')}</p>`;
+      body+=`<p class="read"><span>Gelezen op het etiket</span>${esc(r.read||'—')}</p>`;
       if(r.cands.length){
-        body+=`<div class="sec-t"><h3>Is dit je fles?</h3><small>top ${r.cands.length}</small></div><div class="cands">${r.cands.map(c=>itemRow(get(c.id),Math.round(c.conf*100)+'%<small>zeker</small>')).join('')}</div>`;
+        body+=`<div class="sec-t"><h3>Is dit je fles?</h3><small>top ${r.cands.length}</small></div><div class="cands">${r.cands.map(c=>itemRow(get(c.id),`<span class="conf"><i style="width:${Math.round(c.conf*100)}%"></i></span><small>${Math.round(c.conf*100)}% zeker</small>`)).join('')}</div>`;
       }
       body+=`<div class="sec-t"><h3>${r.cands.length?'Geen van deze?':'Niet in onze database'}</h3></div>
       <p class="note">Voeg de fles toe; na moderatie komt hij in de database.</p>
@@ -157,6 +157,10 @@ V.scan=()=>{
     }
   }
   const rec=S.recent.map(get).filter(Boolean).slice(0,6);
+  if(scanState)return `${body}
+  <div class="row" style="margin-top:16px"><button class="btn lg" data-act="pick" style="flex:1">${ICON.scan.replace('<svg','<svg width="24" height="24"')}Nieuwe scan</button></div>
+  <div class="sec-t"><h3>Ontdek per regio</h3></div>
+  <div class="car regs">${regTiles()}</div>`;
   return `<section class="hero"><span class="glass"></span>
     <div><h2>Wat staat er in de schap?</h2><p>Fotografeer het etiket. Je ziet de fles, de score en waar hij bij jou in de buurt het goedkoopst is.</p>
     <div class="row"><button class="btn lg" data-act="pick">${ICON.scan.replace('<svg','<svg width="24" height="24"')}Scan etiket</button><button class="btn ghost lg" data-tab="search">${ICON.search.replace('<svg','<svg width="22" height="22"')}Zoek op naam</button></div></div>
