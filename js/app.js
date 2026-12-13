@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.27.0';
+const VERSION='0.28.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -265,6 +265,26 @@ function wordHit(w,toks,joined){if(joined.includes(w))return true;const max=w.le
 function qscore(text,ql){if(!ql)return 2;const t=norm(text);if(t.includes(ql))return 2;const ws=qwords(ql),toks=t.split(' ');
   const glued=t.replace(/ /g,'');if(ws.every(w=>glued.includes(w)))return 1.5;
   return ws.every(w=>wordHit(w,toks,t)||glued.includes(w))?1:0}
+/* Zoekvraag in gewone taal: smaakwoorden, leeftijd en prijs worden filters, de rest blijft zoektekst.
+   "rokerig 12 jaar onder 60 euro" -> smaak Rook, leeftijd 12, prijs tot 60. */
+const TWORDS=[[0,/^(rokerig\w*|rook|rookt|turf\w*|peat\w*|smok\w*)$/],[1,/^(fruitig\w*|fruit\w*)$/],[2,/^(zoet\w*|sweet|honing\w*)$/],[3,/^(kruidig\w*|spic\w*|pittig\w*|peper\w*)$/],[4,/^(houtig\w*|eik\w*|oak\w*|wood\w*)$/]];
+const PEATED=/\b(laphroaig|ardbeg|lagavulin|caol ila|kilchoman|bowmore|port charlotte|octomore|talisker|ledaig|connemara|islay|peat\w*|smok\w*|turf)\b/;
+function parseQ(ql){
+  const o={taste:null,age:null,max:null,min:null,cheap:false,why:[]};let t=' '+ql+' ';
+  t=t.replace(/\s(\d{1,2})\s*(jaar|jr|years?|year old|yo|y)\s/,(m,a)=>{o.age=+a;o.why.push(a+' jaar');return ' '});
+  t=t.replace(/\s(onder|tot|max|maximaal|minder dan|beneden)\s(euro\s)?(\d{1,4})(\s(euro|eur))?\s/,(m,w,e,n)=>{o.max=+n;o.why.push('tot € '+n);return ' '});
+  t=t.replace(/\s(boven|vanaf|meer dan|minimaal)\s(euro\s)?(\d{1,4})(\s(euro|eur))?\s/,(m,w,e,n)=>{o.min=+n;o.why.push('vanaf € '+n);return ' '});
+  t=t.replace(/\s(goedkoop|goedkope|goedkoopste|betaalbaar|betaalbare|budget)\s/,()=>{o.cheap=true;o.why.push('laagste prijs eerst');return ' '});
+  t=t.split(' ').filter(w=>{const h=TWORDS.find(([,re])=>re.test(w));if(h&&o.taste==null){o.taste=h[0];o.why.push(TASTE[h[0]].toLowerCase());return false}return true}).join(' ');
+  o.rest=norm(t);return o;
+}
+const tasteOf=(b,i)=>b.t?b.t[i]:i===0&&PEATED.test(norm(b.n+' '+(b.d||'')+' '+(b.reg||'')))?4:null;
+function qpass(b,o){
+  if(o.age&&+b.age!==o.age)return false;
+  if(o.max!=null||o.min!=null||o.cheap){const l=low(b);if(l==null)return false;if(o.max!=null&&l>o.max)return false;if(o.min!=null&&l<o.min)return false}
+  if(o.taste!=null){const v=tasteOf(b,o.taste);if(v==null||v<3)return false}
+  return true;
+}
 V.search=()=>{
   const ql=norm(q);
   const seg=`<div class="seg" role="group" aria-label="Soort" style="margin-bottom:12px"><button data-mode="b" aria-pressed="${mode==='b'}">Flessen (${list().length})</button><button data-mode="d" aria-pressed="${mode==='d'}">Distilleerderijen (${DIST.length})</button></div>`;
@@ -276,19 +296,20 @@ V.search=()=>{
     ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
     <p class="note" style="margin-top:16px">Gegevens: Wikidata (CC0). Foto's volgen.</p>`;
   }
-  const code=/^\d{8,14}$/.test(ql)?ql.replace(/^0+/,''):null;
-  let r=code?all().filter(b=>[b.ean,...(b.alt||[])].some(e=>e&&String(e).replace(/^0+/,'')===code)):list().filter(b=>fpass(b)&&(b._q=qscore(b.n+' '+b.d+' '+b.reg+' '+(b.cask||''),ql)));
+  const code=/^\d{8,14}$/.test(ql)?ql.replace(/^0+/,''):null,Q=parseQ(ql);
+  let r=code?all().filter(b=>[b.ean,...(b.alt||[])].some(e=>e&&String(e).replace(/^0+/,'')===code)):list().filter(b=>fpass(b)&&qpass(b,Q)&&(b._q=qscore(b.n+' '+b.d+' '+b.reg+' '+(b.kind||'')+' '+(b.cask||''),Q.rest))).map(b=>(Q.rest&&qwords(Q.rest).some(w=>norm(b.kind||'').split(' ').includes(w))&&(b._q+=1),b));
   const nf=(F.reg?1:0)+(F.age?1:0)+(F.price?1:0)+(F.stock?1:0);
-  r.sort((a,b)=>(code?0:(b._q||0)-(a._q||0))||(sort==='price'?(low(a)??1e9)-(low(b)??1e9):(b.sc||0)-(a.sc||0)));
+  r.sort((a,b)=>(code?0:(b._q||0)-(a._q||0))||(Q.taste!=null?(tasteOf(b,Q.taste)||0)-(tasteOf(a,Q.taste)||0):0)||(sort==='price'||Q.cheap?(low(a)??1e9)-(low(b)??1e9):(b.sc||0)-(a.sc||0)));
   const spId=LIVE?.sponsor?(LIVE.sponsor.active?LIVE.sponsor.product:null):(liveShops()?null:SPONSOR.b);
   const sp=S.verified&&!ql&&spId?get(spId):null;
   return `<h2 class="lt">Zoeken</h2>${seg}
   <input type="search" id="q" placeholder="Fles, merk, soort of barcode" value="${esc(q)}" aria-label="Zoeken">
   ${fbar()}
+  ${Q.why.length&&!code?`<p class="qwhy">Gezocht op: ${Q.why.map(esc).join(' · ')}${Q.rest?' · “'+esc(Q.rest)+'”':''}</p>`:''}
   <div class="rbar"><span><b>${r.length}</b> fles${r.length===1?'':'sen'}${nf?` · <button class="link" data-act="fclear">Filters wissen</button>`:''}</span><div class="seg" role="group" aria-label="Sorteren">
     <button data-sort="score" aria-pressed="${sort==='score'}">Score</button><button data-sort="price" aria-pressed="${sort==='price'}">Prijs</button></div></div>
   ${sp?`<div style="margin-bottom:8px">${itemRow(sp,'<span class="pill sp">Gesponsord</span>')}</div>`:''}
-  <div class="list" id="res">${r.slice(0,more).map(b=>itemRow(b,(b.sc?ring(b.sc,38):'')+'<small>'+(low(b)?'v.a. '+eur(low(b)):'')+'</small>')).join('')||`<div class="empty"><p><b>Geen flessen gevonden</b>Probeer een andere zoekterm${nf?' of minder filters':''}.</p>${nf?'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sec" data-act="fclear">Filters wissen</button></div>':''}</div>`}</div>
+  <div class="list" id="res">${r.slice(0,more).map(b=>itemRow(b,(b.sc?ring(b.sc,38):'')+'<small>'+(low(b)?'v.a. '+eur(low(b)):'')+'</small>')).join('')||`<div class="empty"><p><b>Geen flessen gevonden</b>Probeer een andere zoekterm${nf?' of minder filters':''}.${Q.max!=null||Q.min!=null||Q.cheap?' Bij een prijs tellen alleen flessen met een bekende prijs mee.':''}</p>${nf?'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sec" data-act="fclear">Filters wissen</button></div>':''}</div>`}</div>
   ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
   ${dataState==='loading'?'<p class="note">Productdatabase laden…</p>':''}
   <p class="note" style="margin-top:16px">${PROD.filter(b=>!b.generic).length} flessen uit Open Food Facts (ODbL; foto's CC BY-SA). ${S.verified?'Eén gesponsorde fles per scherm, altijd gelabeld. Scores worden er nooit door beïnvloed.':'Je ziet geen reclame: je leeftijd is nog niet geverifieerd.'}</p>${sp?MOD:''}`;

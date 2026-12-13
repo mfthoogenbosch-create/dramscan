@@ -5,6 +5,15 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-13
+
+### Toegevoegd
+- Zoeken in gewone taal: smaakwoorden ("rokerig", "turf", "fruitig", "zoet", "kruidig", "houtig"), leeftijd ("12 jaar", "18 years") en prijs ("onder 50 euro", "vanaf 80", "goedkoop") werken als filter. Boven de resultaten staat hoe de zoekvraag is begrepen ("Gezocht op: rook · 12 jaar").
+- Flessen zonder smaakprofiel tellen als rokerig als ze van Islay komen of van een bekende turfmaker (Laphroaig, Ardbeg, Lagavulin, Caol Ila, Kilchoman, Bowmore, Talisker en andere).
+
+### Gewijzigd
+- De soort weegt zwaarder dan het vat: "bourbon" toont eerst echte bourbons, niet Schotse whisky op bourbonvaten.
+
 ## [0.27.0] - 2026-12-13
 
 ### Gerepareerd
@@ -256,7 +265,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.24.0...v0.25.0
