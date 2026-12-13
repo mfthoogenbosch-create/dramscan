@@ -335,6 +335,12 @@ main:focus,#sheetT:focus{outline:none}
 #frep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #frep .err{color:var(--warn);font-size:14px;min-height:0;margin:8px 0 0}
 #frep .err:empty{display:none}
+.palert{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;cursor:pointer;margin:16px 0 0;padding:12px 14px;border-radius:var(--r);background:color-mix(in srgb,var(--ok) 14%,var(--surf));color:var(--ink);box-shadow:var(--shadow);font-size:14px}
+.palert b{display:block;font-size:15px}
+.palert .pi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ok);color:#fff}
+.palert .pi svg{width:20px;height:20px}
+#nav button{position:relative}
+#nav .nb{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ok);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}
