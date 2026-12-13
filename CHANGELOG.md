@@ -5,6 +5,17 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-13
+
+### Toegevoegd
+- Collectie: verdeling per regio als gekleurde balk.
+- Profiel: tellers voor wensenlijst, collectie en beoordelingen (tik om te openen); "Past bij jou" met matchringen.
+
+### Gewijzigd
+- Wensenlijst toont hoeveel de prijs nog boven je alert zit.
+- Collectie toont "Geen waarde" in plaats van een streepje.
+- "Over deze app" is inklapbaar; "Alles wissen" is als gevaarlijke actie gemarkeerd.
+
 ## [0.9.0] - 2026-12-13
 
 ### Toegevoegd
@@ -94,7 +105,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.6.0...v0.7.0
