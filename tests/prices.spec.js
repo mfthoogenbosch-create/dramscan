@@ -29,3 +29,28 @@ test('prijsalert: fles op wensenlijst onder je grens',async({page})=>{
   await expect(page.locator('.palert')).toContainText('Lagavulin 16');
   await expect(page.locator('#nav .nb')).toHaveText('1');
 });
+
+test('prijs melden: maximaal 10 per dag',async({page})=>{
+  const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const reports=Object.fromEntries([...Array(10)].map((_,i)=>['x'+i+'__w',{product:'x'+i,shopName:'W',price:30,date:day,status:'pending'}]));
+  await openApp(page,{store:{reports},user:{id:'u_veel',admin:false}});
+  await search(page,'laphroaig 10');await page.click('#res [data-open]');await page.click('[data-act=reportprice]');
+  if(await page.$('select#rp_s'))await page.selectOption('#rp_s',{value:''});
+  await page.fill('#rp_n','Slijterij De Druif');await page.fill('#rp_p','34,95');await page.click('#frep button[type=submit]');
+  await expect(page.locator('#rp_err')).toContainText('10 prijzen per dag');
+});
+
+test('sterk afwijkende prijs: eerst bevestigen, beheer ziet het',async({page})=>{
+  await openApp(page,{user:{id:'u_raar',admin:false}});
+  await search(page,'laphroaig 10');await page.click('#res [data-open]');await page.click('[data-act=reportprice]');
+  if(await page.$('select#rp_s'))await page.selectOption('#rp_s',{value:''});
+  await page.fill('#rp_n','Slijterij De Druif');await page.fill('#rp_p','4,95');await page.click('#frep button[type=submit]');
+  await expect(page.locator('#rp_err')).toContainText('wijkt sterk af');
+  await page.click('#frep button[type=submit]');
+  await expect(page.locator('.myrep')).toContainText('wacht op controle');
+  await page.evaluate(()=>{localStorage.setItem('mockadmin','1');localStorage.setItem('mockuid','u_owner')});
+  await page.setViewportSize({width:1194,height:834});await page.goto('admin.html');
+  await page.click('[data-go=subs]');
+  await expect(page.locator('main')).toContainText('Melder bevestigde afwijking');
+  await expect(page.locator('main')).toContainText('melder: 1 melding, 1 vandaag');
+});

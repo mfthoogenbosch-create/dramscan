@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.31.0';
+const VERSION='0.32.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -583,6 +583,10 @@ function dbMatch(g){
    .filter(x=>x.conf>=.35).sort((a,b)=>b.conf-a.conf).slice(0,3);
 }
 /* Prijs melden: de gebruiker geeft een winkelprijs door; beheer keurt hem goed. */
+/* Grenzen voor prijsmeldingen: per dag een maximum, en een sterk afwijkende prijs moet je bevestigen. */
+const REP_DAY=10;
+function refPrice(b){const ps=prices(b).filter(x=>!x.hidden).map(x=>x.p).sort((a,c)=>a-c);
+  if(ps.length)return{med:ps[ps.length>>1],n:ps.length};return b.val?{med:(b.val[0]+b.val[1])/2,n:0}:null}
 const myReports=id=>Object.values(S.reports||{}).filter(r=>pid(r.product)===id).slice(-3);
 function reportShops(){return liveShops()?LIVE.shops.filter(x=>x.active!==false).map(x=>({id:x.id,n:x.n,c:x.c||''})):[]}
 function showReport(id){const b=get(id);if(!b)return;const sh=reportShops();
@@ -598,6 +602,7 @@ function showReport(id){const b=get(id);if(!b)return;const sh=reportShops();
    <p class="fine" style="text-align:left">Je melding wordt gecontroleerd voordat hij zichtbaar is. Meld alleen prijzen die je zelf hebt gezien.</p>
    <div class="formbar"><button class="btn" type="submit">Versturen</button><button class="btn sec" type="button" data-act="back">Annuleren</button></div></form>`);
   const sel=$('#rp_s');if(sel.tagName==='SELECT')sel.onchange=()=>{$('#rp_new').hidden=!!sel.value};
+  $('#rp_p').oninput=()=>{delete $('#frep').dataset.ok};
   $('#frep').onsubmit=e=>{e.preventDefault();sendReport(b)}}
 async function sendReport(b){const err=m=>{$('#rp_err').textContent=m};
   const sid=$('#rp_s').value,shop=reportShops().find(x=>x.id===sid);
@@ -608,6 +613,13 @@ async function sendReport(b){const err=m=>{$('#rp_err').textContent=m};
   if(price>10000)return err('Dat bedrag lijkt te hoog. Controleer de prijs.');
   const r={product:b.id,pname:b.n,shopId:shop?.id||null,shopName:shopName.slice(0,80),city:city.slice(0,60),price,ml:+($('#rp_ml')?.value||b.ml||0)||null,stock:$('#rp_st').value,date:today(),status:'pending'};
   const key=(b.id+'__'+(shop?.id||norm(shopName).replace(/ /g,'-'))).slice(0,180);
+  const todayN=Object.entries(S.reports||{}).filter(([k,x])=>x.date===r.date&&k!==key).length;
+  if(todayN>=REP_DAY)return err(`Je kunt ${REP_DAY} prijzen per dag melden. Morgen kan het weer.`);
+  const ref=refPrice(b),per=price*((b.ml||700)/(r.ml||b.ml||700));
+  if(ref&&(per<ref.med*.4||per>ref.med*2.5)){
+    if(!$('#frep').dataset.ok){$('#frep').dataset.ok='1';return err(`Deze prijs wijkt sterk af van wat we kennen (rond ${eur2(ref.med)}${ref.n?'':', marktwaarde'}). Klopt hij toch? Druk nogmaals op Versturen.`)}
+    r.odd=true;
+  }
   S.reports={...(S.reports||{}),[key]:r};save();
   if(!SH?.uid){toast('Bewaard. Melden aan Dramscan kan alleen met een account.');showBottle(b.id);return}
   try{const ref=SH.db.doc('submissions/'+SH.uid),snap=await ref.get();

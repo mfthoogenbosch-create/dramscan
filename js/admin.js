@@ -63,14 +63,29 @@ V.subs=()=>{
   <p class="note">${done} eerder afgehandeld. Corrigeer een goedgekeurde fles daarna onder Producten.</p>
   ${priceSubs()}`;
 };
+/* Afwijking t.o.v. de mediaan van alle bekende winkelprijzen van die fles (omgerekend naar de standaardinhoud). */
+function deviation(x){
+  const ps=D.prices.filter(y=>y.product===x.product&&+y.price>0).map(y=>+y.price).sort((a,b)=>a-b);if(!ps.length)return '';
+  const med=ps[ps.length>>1],ml=prod(x.product)?.ml||700,per=x.price*(ml/(x.ml||ml)),d=(per-med)/med;
+  return Math.abs(d)>.3?`${Math.round(Math.abs(d)*100)}% ${d<0?'onder':'boven'} de mediaan van ${ps.length} ${ps.length===1?'winkel':'winkels'}`:'';
+}
+/* Wie meldt: aantal wachtend, vandaag en afgewezen. Veel meldingen op één dag of vaak afgewezen = opletten. */
+const REP_DAY=10;
+function reporter(uid){
+  const all=Object.values(D.subs.find(s=>s.id===uid)?.prices||{}),day=today();
+  const n=all.length,td=all.filter(x=>x.date===day).length,rej=all.filter(x=>x.status==='rejected').length;
+  const flag=td>REP_DAY||(rej>=3&&rej/n>=.5);
+  return{flag,txt:`melder: ${n} ${n===1?'melding':'meldingen'}${td?`, ${td} vandaag`:''}${rej?`, ${rej} afgewezen`:''}`};
+}
 function priceSubs(){
   const p=pendingPrices().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return `<h3 style="font-size:22px;margin:28px 0 6px">Prijsmeldingen</h3><p class="lead">Prijzen die gebruikers in een winkel zagen. Goedgekeurd komen ze in de app; een bestaande prijs van die winkel wordt dan vervangen.</p>
-  ${p.length?`<div class="wrap"><table class="stack"><thead><tr><th>Fles</th><th>Winkel</th><th>Prijs</th><th>Nu in app</th><th>Gemeld</th><th></th></tr></thead><tbody>
-  ${p.map(x=>{const sh=x.shopId&&shop(x.shopId),cur=sh&&D.prices.find(y=>y.shop===sh.id&&y.product===x.product),odd=cur&&Math.abs(x.price-cur.price)/cur.price>.3;
+  ${p.length?`<div class="wrap"><table class="stack"><thead><tr><th>Fles</th><th>Winkel</th><th>Prijs</th><th>Nu in app</th><th>Gemeld door</th><th></th></tr></thead><tbody>
+  ${p.map(x=>{const sh=x.shopId&&shop(x.shopId),cur=sh&&D.prices.find(y=>y.shop===sh.id&&y.product===x.product),dv=deviation(x),u=reporter(x.uid);
    return `<tr><td><b>${esc(pname(x.product)||x.pname)}</b>${x.ml?`<small style="display:block;color:var(--mut)">${esc(x.ml)} ml</small>`:''}</td>
    <td>${esc(x.shopName)}${x.city?' · '+esc(x.city):''}${sh?'':'<small style="display:block;color:var(--warn)">Staat nog niet bij Slijterijen</small>'}</td>
-   <td class="num">${eur(x.price)}${odd?'<small style="display:block;color:var(--warn)">Wijkt veel af</small>':''}</td><td class="num">${cur?eur(cur.price):'–'}</td><td class="num">${esc(x.date)}</td>
+   <td class="num">${eur(x.price)}${dv?`<small style="display:block;color:var(--warn)">${esc(dv)}</small>`:''}${x.odd?'<small style="display:block;color:var(--warn)">Melder bevestigde afwijking</small>':''}</td><td class="num">${cur?eur(cur.price):'–'}</td>
+   <td class="num">${esc(x.date)}<small style="display:block;color:${u.flag?'var(--warn)':'var(--mut)'}">${esc(u.txt)}</small></td>
    <td><div class="row"><button class="btn sm" data-act="approveprice" data-uid="${esc(x.uid)}" data-id="${esc(x.key)}">${sh?'Goedkeuren':'Winkel toevoegen en goedkeuren'}</button><button class="btn sm danger" data-act="rejectprice" data-uid="${esc(x.uid)}" data-id="${esc(x.key)}">Afwijzen</button></div></td></tr>`}).join('')}
   </tbody></table></div>`:'<p class="empty">Geen prijsmeldingen die wachten.</p>'}`;
 }

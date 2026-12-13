@@ -55,7 +55,7 @@ Voor de eigenaar en mensen die als Editor zijn gedeeld. Bereikbaar via Profiel â
 | Onderdeel | Wat je doet |
 | --- | --- |
 | Overzicht | Kerncijfers en of de app live data of voorbeelddata toont |
-| Inzendingen | Flessen die gebruikers insturen goedkeuren of afwijzen |
+| Inzendingen | Flessen en prijsmeldingen van gebruikers goedkeuren of afwijzen; afwijkende prijzen en drukke melders staan in rood (max. 10 meldingen per dag per gebruiker) |
 | Producten | Gegevens corrigeren of een product verbergen |
 | Slijterijen | Winkels toevoegen, wijzigen, (de)activeren of verwijderen |
 | Prijzen | Prijs en voorraad per slijterij en product |
