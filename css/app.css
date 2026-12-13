@@ -356,6 +356,12 @@ img.ph{display:block;flex:none;height:auto;object-fit:cover;background:#f6f1ec}
 
 .qwhy{font-size:13px;color:var(--mut);margin:0 0 8px}
 
+/* barcode scannen */
+.bcl-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:inherit;opacity:.9}
+.bcv{position:relative;border-radius:var(--r);overflow:hidden;background:#120c0b;aspect-ratio:4/3;max-height:50vh;width:100%}
+.bcv video{width:100%;height:100%;object-fit:cover;display:block}
+.bcf{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:3px solid var(--acc);border-radius:12px;box-shadow:0 0 0 999px rgba(18,12,11,.35)}
+.bcf::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;background:var(--acc);opacity:.8}
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}
