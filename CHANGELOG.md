@@ -5,6 +5,16 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-13
+
+### Toegevoegd
+- Privacyverklaring onder Profiel → Privacy: wat Dramscan bewaart, waar, wie het ziet, wat er met etiketfoto's gebeurt, en hoe je alles wist. Werkdocument voor de lancering in `docs/PRIVACY.md`, met wat nog juridisch getoetst moet worden.
+- Matigingsboodschap "Geniet, maar drink met mate. Niet onder de 18." onder een gesponsorde fles, onder prijzen met een actie en in Profiel.
+
+### Gewijzigd
+- Lettertypes (Inter, Young Serif) staan nu in de app zelf (`fonts/`, `css/fonts.css`). Er gaat geen verzoek meer naar Google Fonts, en de app laadt geen enkel bestand meer van een andere site.
+- De leeftijdscheck blijft uit zoals afgesproken; `docs/PRIVACY.md` noemt hem als punt voor de lancering.
+
 ## [0.25.0] - 2026-12-13
 
 ### Toegevoegd
@@ -234,7 +244,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.22.0...v0.23.0

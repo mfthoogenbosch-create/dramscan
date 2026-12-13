@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.25.0';
+const VERSION='0.26.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -284,7 +284,7 @@ V.search=()=>{
   <div class="list" id="res">${r.slice(0,more).map(b=>itemRow(b,(b.sc?ring(b.sc,38):'')+'<small>'+(low(b)?'v.a. '+eur(low(b)):'')+'</small>')).join('')||`<div class="empty"><p><b>Geen flessen gevonden</b>Probeer een andere zoekterm${nf?' of minder filters':''}.</p>${nf?'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn sec" data-act="fclear">Filters wissen</button></div>':''}</div>`}</div>
   ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
   ${dataState==='loading'?'<p class="note">Productdatabase laden…</p>':''}
-  <p class="note" style="margin-top:16px">${PROD.filter(b=>!b.generic).length} flessen uit Open Food Facts (ODbL; foto's CC BY-SA). ${S.verified?'Eén gesponsorde fles per scherm, altijd gelabeld. Scores worden er nooit door beïnvloed.':'Je ziet geen reclame: je leeftijd is nog niet geverifieerd.'}</p>`;
+  <p class="note" style="margin-top:16px">${PROD.filter(b=>!b.generic).length} flessen uit Open Food Facts (ODbL; foto's CC BY-SA). ${S.verified?'Eén gesponsorde fles per scherm, altijd gelabeld. Scores worden er nooit door beïnvloed.':'Je ziet geen reclame: je leeftijd is nog niet geverifieerd.'}</p>${sp?MOD:''}`;
 };
 after.search=()=>{const i=$('#q');i.oninput=()=>{q=i.value;more=60;const p=i.selectionStart;render();const j=$('#q');j.focus();j.setSelectionRange(p,p)}};
 V.wish=()=>{
@@ -330,9 +330,25 @@ V.me=()=>{
    <li><b>Voorbeeld</b>De 15 uitgelichte flessen (smaak, scores, veilingwaarde)${liveShops()?'':', en slijterijen en prijzen tot ze in beheer zijn ingevoerd'}.</li>
    <li><b>Nagebootst</b>Leeftijdsverificatie en betaling voor Collector.</li>
    <li><b>Opslag</b>In je account als dat kan, anders in deze browser.</li></ul></details>
-  <button class="btn danger" data-act="reset" style="width:100%;margin-top:16px">Alles wissen</button>
-  <p class="note" style="text-align:center;margin-top:12px">Dramscan versie ${VERSION}</p>`;
+  <button class="btn sec" data-act="privacy" style="width:100%;margin-top:16px">Privacy</button>
+  <button class="btn danger" data-act="reset" style="width:100%;margin-top:10px">Alles wissen</button>
+  <p class="note" style="text-align:center;margin-top:12px">Dramscan versie ${VERSION}</p>${MOD}`;
 };
+/* Matigingsboodschap (Reclamecode voor Alcoholhoudende dranken): onder reclame en in het profiel. */
+const MOD='<p class="mod">Geniet, maar drink met mate. Niet onder de 18.</p>';
+/* Privacyverklaring (concept; contactgegevens en verwerkersafspraken invullen voor de lancering, zie docs/PRIVACY.md). */
+function showPrivacy(){sheet(`<div class="prv"><h2 class="lt" style="font-size:30px">Privacy</h2>
+ <p>Dramscan verzamelt zo min mogelijk. Er zijn geen advertentienetwerken, geen volgcookies en geen analysediensten.</p>
+ <h3>Wat we bewaren</h3><ul>
+  <li><b>Je wensenlijst, collectie, beoordelingen en eigen flessen.</b> ${window.claude?'In je account, zodat je ze op elk apparaat terugziet.':'Alleen in deze browser, op dit apparaat.'}</li>
+  <li><b>Prijzen die je meldt.</b> Met winkel, plaats en datum. De beheerder ziet ze om ze te controleren; een goedgekeurde prijs is voor iedereen zichtbaar, zonder je naam.</li>
+  <li><b>Flessen die je toevoegt.</b> De beheerder kan ze in de gezamenlijke lijst opnemen, zonder je naam.</li>
+  <li><b>Je geboortedatum.</b> Alleen als je de leeftijdscheck doet.</li></ul>
+ <h3>Foto's van etiketten</h3><p>Een foto wordt alleen gebruikt om het etiket te lezen${window.claude?' (via Claude)':' (via de Dramscan-server en de Claude API van Anthropic)'}. We bewaren de foto niet.</p>
+ <h3>Locatie</h3><p>Dramscan vraagt niet om je locatie. Afstanden tot winkels zijn vaste gegevens van de winkel.</p>
+ <h3>Wat je zelf kunt doen</h3><p>Met <b>Alles wissen</b> onder Profiel verwijder je al je gegevens. Wil je weten wat er over je bewaard is, of iets laten verwijderen dat je gemeld hebt, neem dan contact op.</p>
+ <p class="note">Versie ${VERSION}. Lettertypes en foto's komen van Dramscan zelf, niet van derden. Gegevens over flessen: Open Food Facts (ODbL), distilleerderijen: Wikidata (CC0).</p>
+ <button class="btn sec" data-act="close" style="width:100%;margin-top:8px">Sluiten</button></div>`)}
 function smaak(){
   const r=Object.entries(S.ratings).filter(([id])=>get(id));
   if(r.length<2)return `<div class="sec-t"><h3>Jouw smaak</h3></div><p class="note">Beoordeel minstens twee flessen; dan zie je hier je smaakprofiel en wat bij je past.</p>`;
@@ -373,7 +389,7 @@ function showBottle(id){
    <button class="btn sec${c?' on':''}" data-act="addcoll" aria-pressed="${!!c}">${ICON.coll}<span>${c?'In collectie ('+c.qty+')':'Collectie'}</span></button></div>
   ${b.t?`<div class="sec-t"><h3>Smaakprofiel</h3></div><div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><div class="bar"><i style="width:${b.t[i]/5*100}%"></i></div></div>`).join('')}</div>`:''}
   <div class="sec-t"><h3>Bij jou in de buurt</h3><div class="seg" role="group" aria-label="Sorteer prijzen"><button data-ps="price" aria-pressed="${psort==='price'}">Prijs</button><button data-ps="km" aria-pressed="${psort==='km'}">Afstand</button></div></div>
-  ${ps.length?`<div class="list">${ps.map(x=>`<div class="item${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?' best':''}" style="grid-template-columns:minmax(0,1fr) auto"><div>${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?'<span class="pill ok">Laagste prijs</span>':''}<b>${esc(x.s.n)}</b><span>${[x.s.c,x.s.km?String(x.s.km).replace('.',',')+' km':'',x.stock].filter(Boolean).map(esc).join(' · ')}</span>${x.tag?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur2(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
+  ${ps.length?`<div class="list">${ps.map(x=>`<div class="item${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?' best':''}" style="grid-template-columns:minmax(0,1fr) auto"><div>${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?'<span class="pill ok">Laagste prijs</span>':''}<b>${esc(x.s.n)}</b><span>${[x.s.c,x.s.km?String(x.s.km).replace('.',',')+' km':'',x.stock].filter(Boolean).map(esc).join(' · ')}</span>${x.tag?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur2(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>${ps.some(x=>x.tag)?MOD:''}`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
   ${myReports(b.id).map(r=>`<p class="myrep">${ICON.tag||''}Jouw melding: <b>${eur2(r.price)}</b> bij ${esc(r.shopName)}${r.city?' ('+esc(r.city)+')':''} · ${r.status==='approved'?'goedgekeurd':r.status==='rejected'?'niet overgenomen':'wacht op controle'}</p>`).join('')}
   <button class="btn sec sm repbtn" data-act="reportprice">${ps.length?'Andere prijs gezien? Meld hem':'Prijs gezien in de winkel? Meld hem'}</button>
   ${hid?`<p class="note">Een actie van ${hid.hidden}% korting wordt niet getoond: de Alcoholwet staat buiten de horeca maximaal 25% toe.</p>`:''}
@@ -596,6 +612,7 @@ document.addEventListener('click',e=>{
    case 'pick':$('#file').click();break;
    case 'close':closeSheet();break;
    case 'back':showBottle(id);break;
+   case 'privacy':showPrivacy();break;
    case 'retrydata':loadData();break;
    case 'clearscan':scanState=null;render();break;
    case 'rate':showRate(id);break;
