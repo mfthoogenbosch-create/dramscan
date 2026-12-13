@@ -341,6 +341,9 @@ main:focus,#sheetT:focus{outline:none}
 .palert .pi svg{width:20px;height:20px}
 #nav button{position:relative}
 #nav .nb{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ok);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+/* productfoto's: een los bestand per fles, pas geladen als hij in beeld komt */
+img.ph{display:block;flex:none;height:auto;object-fit:cover;background:#f6f1ec}
+
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}

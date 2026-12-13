@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.23.0';
+const VERSION='0.24.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -22,6 +22,7 @@ const liveShops=()=>LIVE&&LIVE.shops.some(x=>x.active!==false);
 const own=()=>[...CAT,...Object.values(S.custom)];
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function spr(r,w,ar,rad=10){
+  if(typeof r==='string')return `<img class="ph" src="${esc(r)}" alt="" loading="lazy" decoding="async" width="200" height="260" style="width:${w};aspect-ratio:${ar};border-radius:${rad}px">`;
   const x=r.cols>1?r.c/(r.cols-1)*100:0,y=r.rows>1?r.r/(r.rows-1)*100:0;
   return `<span aria-hidden="true" style="display:block;flex:none;width:${w};aspect-ratio:${ar};border-radius:${rad}px;background:#f6f1ec url('${esc(r.f)}') ${x}% ${y}%/${r.cols*100}% ${r.rows*100}% no-repeat"></span>`;
 }
