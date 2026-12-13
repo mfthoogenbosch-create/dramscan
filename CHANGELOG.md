@@ -5,6 +5,9 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+### Toegevoegd
+- `docs/TESTPLAN.md`: testplan voor echte iPhone en iPad (eerste start, navigatie, camera, zoeken, beoordelen, beginscherm, beheer, toegankelijkheid) met meldformulier.
+
 ## [0.17.0] - 2026-12-13
 
 ### Toegevoegd
