@@ -5,6 +5,15 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-13
+
+### Toegevoegd
+- Prijsalerts in de app: zakt een fles op je wensenlijst onder jouw grens, dan zie je dat in een melding op de startpagina, een teller bij Wensen en een korte melding bij het openen.
+
+### Gewijzigd
+- Beloftes kloppen nu met wat de app doet: "krijg een seintje" is "zie meteen wanneer een fles onder jouw prijs zakt" (berichten op je telefoon vragen een eigen server en komen later); de startpagina belooft niet meer "waar hij het goedkoopst is".
+- Prijzen op de wensenlijst met centen.
+
 ## [0.22.0] - 2026-12-13
 
 ### Toegevoegd
@@ -212,7 +221,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.19.0...v0.20.0

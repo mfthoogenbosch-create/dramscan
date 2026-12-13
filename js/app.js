@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.22.0';
+const VERSION='0.23.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -137,10 +137,17 @@ let tab='scan';
 
 /* ---------- shell ---------- */
 function navR(){
-  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}${k==='scan'?' class="fab"':''}>${k==='scan'?'<i>'+ICON[k]+'</i>':ICON[k]}${l}</button>`).join('');
+  const nA=alertHits().length;
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}${k==='scan'?' class="fab"':''}>${k==='scan'?'<i>'+ICON[k]+'</i>':ICON[k]}${l}${k==='wish'&&nA?`<span class="nb" aria-label="${nA} onder je prijsalert">${nA}</span>`:''}</button>`).join('');
+  if(nA&&!alertToast&&LIVE){alertToast=true;toast(nA===1?'Prijsalert: een fles op je wensenlijst is onder je grens':'Prijsalert: '+nA+' flessen onder je grens')}
 }
 function render(){navR();$('#main').innerHTML=V[tab]();after[tab]?.()}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+/* Prijsalerts: flessen op je wensenlijst die nu onder jouw grens zijn. */
+function alertHits(){return Object.entries(S.wish).map(([id,w])=>{const b=get(id),l=b&&low(b);return b&&w.alert&&l!=null&&l<=w.alert?{b,l,a:w.alert}:null}).filter(Boolean)}
+function alertBanner(){const h=alertHits();if(!h.length)return'';const x=h[0];
+  return `<button class="palert" data-tab="wish"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span><b>Prijsalert</b>${esc(x.b.n)} is nu ${eur2(x.l)} (jouw grens ${eur2(x.a)})${h.length>1?` · nog ${h.length-1} ${h.length===2?'fles':'flessen'}`:''}</span></button>`}
+let alertToast=false;
 function itemRow(b,right=''){
   return `<button class="item" data-open="${esc(b.id)}">${bottle(b,44,true)}<div><b>${esc(b.n)}</b><span>${[b.reg,b.age&&b.age+' jaar',b.abv&&b.abv+'%',sizeTxt(b)].filter(Boolean).map(esc).join(' · ')}</span></div><div class="r">${right}</div></button>`;
 }
@@ -181,10 +188,10 @@ V.scan=()=>{
   <div class="sec-t"><h3>Ontdek per regio</h3></div>
   <div class="car regs">${regTiles()}</div>`;
   return `<section class="hero"><span class="glass"></span>
-    <div><h2>Wat staat er in de schap?</h2><p>Fotografeer het etiket. Je ziet de fles, de score en waar hij bij jou in de buurt het goedkoopst is.</p>
+    <div><h2>Wat staat er in de schap?</h2><p>Fotografeer het etiket. Je ziet de fles, de score en prijzen van slijterijen in de buurt.</p>
     <div class="row"><button class="btn lg" data-act="pick">${ICON.scan.replace('<svg','<svg width="24" height="24"')}Scan etiket</button><button class="btn ghost lg" data-tab="search">${ICON.search.replace('<svg','<svg width="22" height="22"')}Zoek op naam</button></div></div>
     <div class="hb">${bottle(CAT[0],170)}<svg class="hglass" viewBox="0 0 60 84" aria-hidden="true"><defs><linearGradient id="hgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c06a"/><stop offset="1" stop-color="#c36f17"/></linearGradient></defs><ellipse cx="30" cy="81" rx="20" ry="2.5" fill="rgba(0,0,0,.25)"/><path d="M19 4c0 11-11 20-11 34 0 11 8 18 18 19v12l-11 3h30l-11-3V57c10-1 18-8 18-19C52 24 41 15 41 4Z" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/><path d="M9.5 36h41c0 10-8 17-20.5 17S9.5 46 9.5 36Z" fill="url(#hgw)"/><path d="M14 33c1-8 4-14 7-21" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/></svg></div>
-  </section>
+  </section>${alertBanner()}
   ${body}
   ${scanAvail===false?'<p class="note">Fotoherkenning is in deze weergave niet beschikbaar. Probeer een voorbeeld hieronder of gebruik Zoeken.</p>':''}
   <div class="sec-t"><h3>Ontdek per regio</h3></div>
@@ -269,10 +276,10 @@ after.search=()=>{const i=$('#q');i.oninput=()=>{q=i.value;more=60;const p=i.sel
 V.wish=()=>{
   const w=Object.keys(S.wish).map(get).filter(Boolean);
   const lim=S.collector?Infinity:10;
-  if(!w.length)return `<h2 class="lt">Wensenlijst</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p><b>Nog niets op je wensenlijst</b>Bewaar flessen die je wilt proberen en krijg een seintje als de prijs zakt.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-tab="search">${ICON.search.replace('<svg','<svg width="20" height="20"')}Zoek een fles</button><button class="btn sec" data-act="pick">${ICON.scan.replace('<svg','<svg width="20" height="20"')}Scan etiket</button></div></div>`;
+  if(!w.length)return `<h2 class="lt">Wensenlijst</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p><b>Nog niets op je wensenlijst</b>Bewaar flessen die je wilt proberen en zie meteen wanneer de prijs onder jouw grens zakt.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-tab="search">${ICON.search.replace('<svg','<svg width="20" height="20"')}Zoek een fles</button><button class="btn sec" data-act="pick">${ICON.scan.replace('<svg','<svg width="20" height="20"')}Scan etiket</button></div></div>`;
   return `<h2 class="lt">Wensenlijst</h2><p class="note">${w.length} van ${lim===Infinity?'onbeperkt':lim} flessen</p>
   <div class="list">${w.map(b=>{const a=S.wish[b.id].alert,l=low(b);const hit=a&&l&&l<=a;
-   return itemRow(b,(l?eur(l):'—')+`<small>${a?(hit?'onder je alert':l?'nog '+eur(l-a)+' tot alert':'alert '+eur(a)):'geen alert'}</small>`+(hit?'<span class="pill ok">Onder alert</span>':''))}).join('')}</div>`;
+   return itemRow(b,(l?eur2(l):'—')+`<small>${a?(hit?'onder je alert':l?'nog '+eur2(l-a)+' tot alert':'alert '+eur(a)):'geen alert'}</small>`+(hit?'<span class="pill ok">Onder alert</span>':''))}).join('')}</div>`;
 };
 V.coll=()=>{
   const c=Object.entries(S.coll).map(([id,v])=>({b:get(id),v})).filter(x=>x.b);
@@ -394,7 +401,8 @@ function showColl(id){
 function showWish(id){
   const b=get(id),w=S.wish[id],l=low(b);
   sheet(`<h2 style="font-size:26px;margin-bottom:4px">Wensenlijst</h2><p class="note" style="margin:0">${esc(b.n)}${l?' · nu v.a. '+eur(l):''}</p>
-  <label class="f" for="wa">Melding als de prijs zakt onder (€)</label><input type="number" id="wa" min="0" value="${w?.alert??(l?Math.floor(l*0.9):'')}" inputmode="decimal">
+  <label class="f" for="wa">Prijsalert: laat het me weten onder (€)</label><input type="number" id="wa" min="0" value="${w?.alert??(l?Math.floor(l*0.9):'')}" inputmode="decimal">
+  <p class="fine" style="text-align:left">Je ziet het bovenaan de startpagina en bij Wensen zodra een slijterij de fles voor dat bedrag of minder heeft. Berichten op je telefoon komen later.</p>
   <div class="formbar"><button class="btn" data-act="savewish">Bewaren</button><button class="btn sec" data-act="back">Annuleren</button>${w?'<button class="btn sec" data-act="delwish">Verwijderen</button>':''}</div>`);
 }
 function showNew(g){
