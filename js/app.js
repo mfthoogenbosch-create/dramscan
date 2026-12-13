@@ -8,7 +8,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.24.0';
+const VERSION='0.25.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -38,15 +38,28 @@ function tidy(n){
   for(let i=0;i<3;i++)t=t.replace(/[\s,\-–]*(\d+([.,]\d+)?\s*%\s*(vol\.?|alc\.?)?|\d+([.,]\d+)?\s*(cl|ml|l|ltr|liter)\b\.?)\s*$/i,'').trim();
   return t.split(' ').map(w=>w.length>2&&/^[A-ZÀ-Ý'’.\-]+$/.test(w)&&/[A-Z]{3}/.test(w)&&!KEEP.test(w)?w[0]+w.slice(1).toLowerCase():w).join(' ')||String(n||'');
 }
+/* Flessenlijst laden. Lukt dat niet, dan de laatst bewaarde kopie (offline), anders een duidelijke melding met "Opnieuw proberen". */
+const CATKEY='dramscan-cat';
+const getJSON=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
 async function loadData(){
-  try{
-    const [pr,dr]=await Promise.allSettled([fetch('products.json').then(r=>r.json()),fetch('distilleries.json').then(r=>r.json())]);
-    const p=pr.status==='fulfilled'?pr.value:[],d=dr.status==='fulfilled'?dr.value:[];
-    PROD=p.map(x=>({id:'p'+x.ean,n:tidy(x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n),d:tidy(x.brand),reg:x.region||x.type,kind:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,alt:x.alt||[],sizes:x.sizes,generic:!!x.generic,img:x.img,src:x.src,sold:x.sold,prod:true}));
-    ALIAS=new Map(PROD.flatMap(b=>b.alt.map(e=>['p'+e,b.id])));migrateIds();
-    DIST=d;dataState='ok';BASE=null;
-  }catch(e){dataState='err'}
+  if(dataState!=='ok'){dataState='loading';if(PROD.length||tab==='search')render()}
+  const [pr,dr]=await Promise.allSettled([getJSON('products.json'),getJSON('distilleries.json')]);
+  let p=pr.status==='fulfilled'&&Array.isArray(pr.value)&&pr.value.length?pr.value:null,d=dr.status==='fulfilled'?dr.value:null,from='ok';
+  let c=null;try{c=JSON.parse(localStorage.getItem(CATKEY)||'null')}catch(e){}
+  if(p){try{localStorage.setItem(CATKEY,JSON.stringify({at:Date.now(),p,d:d||c?.d||[]}))}catch(e){}}
+  else if(c?.p?.length){p=c.p;d=d||c.d;from='cache';dataAt=c.at}
+  if(!p){dataState='err';render();return}
+  PROD=p.map(x=>({id:'p'+x.ean,n:tidy(x.brand&&!norm(x.n).includes(norm(x.brand).split(' ')[0])?x.brand+' '+x.n:x.n),d:tidy(x.brand),reg:x.region||x.type,kind:x.type,age:x.age,abv:x.abv,ml:x.ml,ean:x.ean,alt:x.alt||[],sizes:x.sizes,generic:!!x.generic,img:x.img,src:x.src,sold:x.sold,prod:true}));
+  ALIAS=new Map(PROD.flatMap(b=>b.alt.map(e=>['p'+e,b.id])));migrateIds();
+  DIST=d||[];dataState=from;BASE=null;
   render();
+}
+let dataAt=0;
+addEventListener('online',()=>{if(dataState!=='ok')loadData()});
+function dataBanner(){
+  if(dataState==='err')return`<div class="alert" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><div><b>De flessenlijst kon niet laden</b><p>${navigator.onLine===false?'Je bent offline.':'Er ging iets mis met de verbinding.'} Je ziet nu alleen ${list().length} voorbeeldflessen.</p><div class="row"><button class="btn sm" data-act="retrydata">Opnieuw proberen</button></div></div></div>`;
+  if(dataState==='cache')return`<p class="offl" role="status">Offline: je ziet de flessenlijst van ${new Date(dataAt).toLocaleDateString('nl-NL',{day:'numeric',month:'long'})}. <button class="link" data-act="retrydata">Vernieuwen</button></p>`;
+  return'';
 }
 const get=id=>{id=ALIAS.get(id)||id;return all().find(b=>b.id===id)};
 /* Samengevoegde flessen (zelfde fles, andere inhoud): oude ids in wensen, collectie, scores en recent omzetten. */
@@ -192,7 +205,7 @@ V.scan=()=>{
     <div><h2>Wat staat er in de schap?</h2><p>Fotografeer het etiket. Je ziet de fles, de score en prijzen van slijterijen in de buurt.</p>
     <div class="row"><button class="btn lg" data-act="pick">${ICON.scan.replace('<svg','<svg width="24" height="24"')}Scan etiket</button><button class="btn ghost lg" data-tab="search">${ICON.search.replace('<svg','<svg width="22" height="22"')}Zoek op naam</button></div></div>
     <div class="hb">${bottle(CAT[0],170)}<svg class="hglass" viewBox="0 0 60 84" aria-hidden="true"><defs><linearGradient id="hgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c06a"/><stop offset="1" stop-color="#c36f17"/></linearGradient></defs><ellipse cx="30" cy="81" rx="20" ry="2.5" fill="rgba(0,0,0,.25)"/><path d="M19 4c0 11-11 20-11 34 0 11 8 18 18 19v12l-11 3h30l-11-3V57c10-1 18-8 18-19C52 24 41 15 41 4Z" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/><path d="M9.5 36h41c0 10-8 17-20.5 17S9.5 46 9.5 36Z" fill="url(#hgw)"/><path d="M14 33c1-8 4-14 7-21" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/></svg></div>
-  </section>${alertBanner()}
+  </section>${dataBanner()}${alertBanner()}
   ${body}
   ${scanAvail===false?'<p class="note">Fotoherkenning is in deze weergave niet beschikbaar. Probeer een voorbeeld hieronder of gebruik Zoeken.</p>':''}
   <div class="sec-t"><h3>Ontdek per regio</h3></div>
@@ -250,7 +263,7 @@ V.search=()=>{
   const seg=`<div class="seg" role="group" aria-label="Soort" style="margin-bottom:12px"><button data-mode="b" aria-pressed="${mode==='b'}">Flessen (${list().length})</button><button data-mode="d" aria-pressed="${mode==='d'}">Distilleerderijen (${DIST.length})</button></div>`;
   if(mode==='d'){
     const r=DIST.map(d=>[d,qscore(d.name+' '+dplace(d).join(' ')+' '+(d.owner||''),ql)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-    return `<h2 class="lt">Zoeken</h2>${seg}
+    return `<h2 class="lt">Zoeken</h2>${dataBanner()}${seg}
     <input type="search" id="q" placeholder="Distilleerderij, land of eigenaar" value="${esc(q)}" aria-label="Zoeken">
     <div class="list" style="margin-top:12px">${r.slice(0,more).map(d=>`<button class="item" data-dist="${esc(d.id)}">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r">${d.founded?esc(d.founded)+'<small>opgericht</small>':''}</div></button>`).join('')||'<p class="empty">Niets gevonden.</p>'}</div>
     ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
@@ -583,6 +596,7 @@ document.addEventListener('click',e=>{
    case 'pick':$('#file').click();break;
    case 'close':closeSheet();break;
    case 'back':showBottle(id);break;
+   case 'retrydata':loadData();break;
    case 'clearscan':scanState=null;render();break;
    case 'rate':showRate(id);break;
    case 'saverate':S.ratings[id]={score:+$('#rs').value,nose:$('#rn').value.trim(),pal:$('#rp').value.trim(),fin:$('#rf').value.trim(),tags:[...document.querySelectorAll('#rt [aria-pressed=true]')].map(x=>x.dataset.tag),date:today()};save();toast('Beoordeling opgeslagen');showBottle(id);render();break;
@@ -619,6 +633,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)doScan(f)};
 
 render();gate();loadData();
+/* Offline werken: alleen buiten Claude (daar regelt de omgeving zelf het laden) en via http(s). */
+if('serviceWorker' in navigator&&!window.claude&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 Platform.shared().then(async c=>{
   if(!c)return;SH=c;
   try{LIVE=await LiveData.load(c.db);BASE=null}catch(e){}

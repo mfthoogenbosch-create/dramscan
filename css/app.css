@@ -344,6 +344,10 @@ main:focus,#sheetT:focus{outline:none}
 /* productfoto's: een los bestand per fles, pas geladen als hij in beeld komt */
 img.ph{display:block;flex:none;height:auto;object-fit:cover;background:#f6f1ec}
 
+/* flessenlijst offline of niet geladen */
+.offl{font-size:13px;color:var(--mut);background:var(--surf);border-radius:12px;padding:10px 14px;margin:12px 0}
+#main>.alert:first-of-type{margin-bottom:12px}
+
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}
