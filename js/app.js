@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.17.0';
+const VERSION='0.18.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -59,7 +59,7 @@ async function initDb(){
     store=st;
     const v=await st.load();
     if(v){S={...S,...v};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-    if(S.intro)$('#intro').classList.remove('on');
+    if(S.intro&&$('#intro').classList.contains('on')){$('#intro').classList.remove('on');overlays()}
     dbReady=true;
     if(!v&&S.dob)save();
     const w=$('#who');w.title='Opgeslagen in je account';w.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8Z"/><path d="m9.5 13.5 2 2 3.5-3.5"/></svg><span>Opgeslagen</span>';
@@ -304,8 +304,15 @@ function match(b,p){if(!b.t||!p)return null;const d=Math.sqrt(b.t.reduce((s,x,i)
 
 /* ---------- bottle sheet ---------- */
 let psort='price',open=null;
-function sheet(html){$('#sheetIn').innerHTML=`<div class="sh-top"><button class="x" data-act="close" aria-label="Sluiten">×</button></div>`+html;$('#sheet').classList.add('on')}
-function closeSheet(){$('#sheet').classList.remove('on');open=null}
+/* Vensters: naam uit de eerste kop, focus erin, achtergrond inert, focus terug bij sluiten. */
+let opener=null;
+function modal(el,on){for(const c of document.body.children)if((!el||c!==el)&&c.tagName!=='SCRIPT'&&c.id!=='toast')c.inert=on}
+function sheet(html){const sh=$('#sheet'),was=sh.classList.contains('on');
+  $('#sheetIn').innerHTML=`<div class="sh-top"><button class="x" data-act="close" aria-label="Sluiten">×</button></div>`+html;
+  const h=$('#sheetIn').querySelector('h1,h2,h3');if(h){h.id='sheetT';h.tabIndex=-1;sh.setAttribute('aria-labelledby','sheetT');sh.removeAttribute('aria-label')}else{sh.removeAttribute('aria-labelledby');sh.setAttribute('aria-label','Venster')}
+  if(!was)opener=document.activeElement;sh.classList.add('on');modal(sh,true);(h||$('#sheetIn .x')).focus({preventScroll:true})}
+function closeSheet(){const sh=$('#sheet');if(!sh.classList.contains('on'))return;sh.classList.remove('on');open=null;modal(sh,false);
+  if(opener&&opener.isConnected)opener.focus({preventScroll:true});opener=null}
 function showBottle(id){
   const b=get(id);if(!b)return;open=id;
   let ps=prices(b);ps.sort(psort==='price'?(a,c)=>a.p-c.p:(a,c)=>a.s.km-c.s.km);
@@ -335,7 +342,7 @@ function showRate(id){
   sheet(`<div class="rhead">${bottle(b,64,true)}<div><small>Beoordeel</small><h2>${esc(b.n)}</h2></div></div>
   <div class="rscore"><div id="rring">${ring(r.score,132)}</div><b id="rlab">${WORD(r.score)}</b></div>
   <div class="rslide"><button class="step" data-act="rstep" data-d="-1" aria-label="Eén punt lager">−</button>
-   <input type="range" id="rs" min="50" max="100" value="${r.score}" aria-label="Score van 50 tot 100" style="--p:${(r.score-50)*2}%">
+   <input type="range" id="rs" min="50" max="100" value="${r.score}" aria-label="Score van 50 tot 100" aria-valuetext="${r.score}, ${WORD(r.score)}" style="--p:${(r.score-50)*2}%">
    <button class="step" data-act="rstep" data-d="1" aria-label="Eén punt hoger">+</button></div>
   <div class="rscale" aria-hidden="true">${[50,70,85,100].map(v=>`<span style="left:${(v-50)*2}%">${v}</span>`).join('')}</div>
   <div class="sec-t"><h3>Wat proef je?</h3><small>tik wat past</small></div>
@@ -348,7 +355,7 @@ function showRate(id){
   <div class="formbar"><button class="btn" data-act="saverate">Opslaan</button><button class="btn sec" data-act="back">Annuleren</button>${S.ratings[id]?'<button class="btn danger" data-act="delrate">Verwijderen</button>':''}</div>`);
   const rs=$('#rs');rs.oninput=()=>rateShow(+rs.value);
 }
-function rateShow(v){const rs=$('#rs');rs.value=v;rs.style.setProperty('--p',(v-50)*2+'%');$('#rring').innerHTML=ring(v,132);$('#rlab').textContent=WORD(v)}
+function rateShow(v){const rs=$('#rs');rs.value=v;rs.setAttribute('aria-valuetext',v+', '+WORD(v));rs.style.setProperty('--p',(v-50)*2+'%');$('#rring').innerHTML=ring(v,132);$('#rlab').textContent=WORD(v)}
 function showColl(id){
   const b=get(id),c=S.coll[id]||{qty:1,open:false,paid:'',loc:''};
   sheet(`<h2 style="font-size:26px;margin-bottom:4px">In collectie</h2><p class="note" style="margin:0">${esc(b.n)}</p>
@@ -460,7 +467,8 @@ function addRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);s
 /* ---------- gate ---------- */
 /* Leeftijdscheck: staat voorlopig uit. Bekijken kan met ?leeftijd achter het adres. */
 const GATE=false||/[?&]leeftijd\b/.test(location.search);
-function gate(){$('#gate').classList.toggle('on',GATE&&!S.dob&&!$('#intro').classList.contains('on'))}
+function overlays(){const o=['#intro','#gate'].map(q=>$(q)).find(x=>x.classList.contains('on'));modal(o,!!o);return o}
+function gate(){const g=$('#gate'),was=g.classList.contains('on');g.classList.toggle('on',GATE&&!S.dob&&!$('#intro').classList.contains('on'));overlays();if(!was&&g.classList.contains('on'))$('#dd').focus({preventScroll:true})}
 {const y=$('#dy'),n=new Date().getFullYear();for(let v=n-18;v>=n-100;v--){const o=document.createElement('option');o.textContent=v;y.append(o)}}
 $('#gateOk').onclick=()=>{
   const d=+$('#dd').value,m=+$('#dm').value,y=+$('#dy').value,msg=$('#gateMsg');
@@ -474,13 +482,14 @@ $('#gateOk').onclick=()=>{
 const INTRO=$('#intro'),SL=$('#slides');
 function introStep(){return Math.round(SL.scrollLeft/Math.max(1,SL.clientWidth))}
 function introSync(){const k=introStep();[...$('#dots').children].forEach((x,i)=>x.classList.toggle('on',i===k));$('#introNext').textContent=k>=2?'Aan de slag':'Volgende'}
-function introDone(){S.intro=true;save();INTRO.classList.remove('on');gate()}
+function introDone(){S.intro=true;save();INTRO.classList.remove('on');overlays();gate();$('#main').focus?.({preventScroll:true})}
 SL.addEventListener('scroll',()=>introSync(),{passive:true});
 INTRO.addEventListener('click',e=>{const b=e.target.closest('[data-intro]');if(!b)return;
   if(b.dataset.intro==='skip')return introDone();
   const k=introStep();if(k>=2)return introDone();
   SL.scrollTo({left:(k+1)*SL.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(introSync,350)});
-if(!S.intro)INTRO.classList.add('on');
+if(!S.intro){INTRO.classList.add('on');overlays();setTimeout(()=>$('#introNext').focus({preventScroll:true}),50)}
+SL.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();SL.scrollTo({left:(introStep()+d)*SL.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{

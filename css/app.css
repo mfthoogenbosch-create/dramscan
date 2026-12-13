@@ -325,6 +325,11 @@ main>.sec-t:first-child{margin-top:4px}
 .fine{font-size:12px;color:var(--mut);text-align:center;margin:10px 0 0}
 .about .abl{list-style:none;margin:6px 0 4px;padding-bottom:16px!important;padding:0;display:grid;gap:10px;font-size:14px;color:var(--mut)}
 .about .abl b{display:block;color:var(--ink);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+/* toegankelijkheid */
+main:focus,#sheetT:focus{outline:none}
+#slides:focus-visible{outline:3px solid var(--acc);outline-offset:-6px;border-radius:18px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(forced-colors:active){.btn,.pill,.chip,button{border:1px solid ButtonText}.ring circle:last-of-type{stroke:Highlight}}
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}
