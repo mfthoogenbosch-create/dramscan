@@ -5,6 +5,19 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-13
+
+### Toegevoegd
+- Prijsmeldingen: maximaal 10 per dag per gebruiker. Daarna: "Je kunt 10 prijzen per dag melden. Morgen kan het weer."
+- Een prijs die sterk afwijkt van wat de app kent (minder dan 40% of meer dan 250% van de middelste winkelprijs, of van de marktwaarde als er geen winkelprijzen zijn; omgerekend naar dezelfde inhoud) moet je eerst bevestigen. Zo'n melding krijgt het kenmerk "Melder bevestigde afwijking".
+- Beheer, Prijsmeldingen: afwijking ten opzichte van de mediaan van alle winkels voor die fles (bijvoorbeeld "62% onder de mediaan van 4 winkels"), en per melder het aantal meldingen, hoeveel vandaag en hoeveel afgewezen. Meer dan 10 op een dag, of de helft of meer afgewezen (vanaf 3), staat in rood.
+
+### Gewijzigd
+- "Wijkt veel af" in beheer vergeleek alleen met de huidige prijs van dezelfde winkel; nu met alle winkels.
+
+### Bekend
+- De daglimiet wordt in de app gecontroleerd. De database van het artifact kan per gebruiker niet tellen; beheer ziet daarom ook zelf hoeveel iemand op een dag meldt. Een harde limiet op de server kan pas met een eigen database (de eigen backend doet nu alleen etiketherkenning).
+
 ## [0.31.0] - 2026-12-13
 
 ### Toegevoegd
@@ -305,7 +318,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.1...v0.31.0
 [0.30.1]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.29.0...v0.30.0
