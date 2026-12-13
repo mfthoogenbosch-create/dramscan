@@ -29,9 +29,10 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json",
 };
 // Alleen deze mappen en bestanden zijn openbaar; server/, scripts/ en .git niet.
-const PUBLIC = [/^\/index\.html$/, /^\/products\.json$/, /^\/distilleries\.json$/, /^\/css\/[\w.-]+$/, /^\/js\/[\w.-]+$/, /^\/sp\/[\w.-]+$/];
+const PUBLIC = [/^\/index\.html$/, /^\/products\.json$/, /^\/distilleries\.json$/, /^\/css\/[\w.-]+$/, /^\/js\/[\w.-]+$/, /^\/sp\/[\w.-]+$/, /^\/icons\/[\w.-]+$/, /^\/manifest\.webmanifest$/];
 
 function send(res, status, body, type = "application/json; charset=utf-8") {
   res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });

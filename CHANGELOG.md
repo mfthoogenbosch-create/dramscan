@@ -5,6 +5,16 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
+### Toegevoegd
+- Eigen logo en app-icoon (`icons/`), favicon en een webmanifest, zodat de app als app op het beginscherm kan worden gezet.
+- Openingsscherm met logo.
+
+### Gewijzigd
+- Nieuwe huisstijl: vaste bovenbalk met logo, accountknop en opslagstatus; tabbalk met een ronde scanknop in het midden; lijsten als gegroepeerde kaarten; bladvenster met greep; profiel als instellingenlijst met iconen.
+- Beheeromgeving in dezelfde stijl, met logo.
+
 ## [0.4.0] - 2026-12-12
 
 ### Toegevoegd
@@ -49,7 +59,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.1.0...v0.2.0
