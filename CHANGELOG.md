@@ -5,6 +5,12 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-13
+
+### Gewijzigd
+- Zoeken vergeeft typfouten: "lagavullin", "laphroig", "glenlivit", "bowmor" en "cardu" vinden de juiste fles. Ook losse woorden ("glen livet") en bekende varianten ("johnny walker", "jack daniels", "jd", "ierse") werken.
+- Letterlijke treffers staan bovenaan, treffers bij benadering daaronder. Ook voor distilleerderijen.
+
 ## [0.19.0] - 2026-12-13
 
 ### Gewijzigd
@@ -187,7 +193,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.1...v0.19.0
 [0.18.1]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.17.0...v0.18.0

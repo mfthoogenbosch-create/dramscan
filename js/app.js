@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.19.0';
+const VERSION='0.20.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -223,11 +223,24 @@ function fsheet(k){
    <button class="opt${F[k]==null?' on':''}" data-act="fset" data-f="${k}" data-v=""><span>Alles</span><small>${base.length}</small></button>
    ${opts.map(([v,l,n])=>`<button class="opt${String(F[k])===String(v)?' on':''}" data-act="fset" data-f="${k}" data-v="${esc(v)}" ${n?'':'disabled'}><span>${esc(l)}</span><small>${n}</small></button>`).join('')}</div>`);
 }
+/* Zoeken dat typfouten vergeeft: elk zoekwoord moet (bijna) voorkomen. 2 = letterlijk, 1 = bij benadering, 0 = niet. */
+const SYN={johnny:'johnnie',jhonnie:'johnnie',jd:'jack daniel',jw:'johnnie walker',daniels:'daniel',ballantines:'ballantine',glen:'glen',
+  macallan:'macallan',whiskey:'whisky',whiskeys:'whisky',ierse:'irish',ierland:'irish',japanse:'japans',schotse:'scotch'};
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i),pp=null;
+  for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1);lo=Math.min(lo,c[j])}if(lo>max)return max+1;pp=p;p=c}return p[b.length]}
+const qwords=ql=>norm(ql.split(' ').map(w=>SYN[w]||w).join(' ')).split(' ').filter(Boolean);
+function wordHit(w,toks,joined){if(joined.includes(w))return true;const max=w.length>=8?2:w.length>=4?1:0;if(!max)return false;
+  if(toks.some(t=>t.length>=3&&lev(w,t.length>w.length+1?t.slice(0,w.length+1):t,max)<=max))return true;
+  return false}
+function qscore(text,ql){if(!ql)return 2;const t=norm(text);if(t.includes(ql))return 2;const ws=qwords(ql),toks=t.split(' ');
+  const glued=t.replace(/ /g,'');if(ws.every(w=>glued.includes(w)))return 1.5;
+  return ws.every(w=>wordHit(w,toks,t)||glued.includes(w))?1:0}
 V.search=()=>{
   const ql=norm(q);
   const seg=`<div class="seg" role="group" aria-label="Soort" style="margin-bottom:12px"><button data-mode="b" aria-pressed="${mode==='b'}">Flessen (${list().length})</button><button data-mode="d" aria-pressed="${mode==='d'}">Distilleerderijen (${DIST.length})</button></div>`;
   if(mode==='d'){
-    const r=DIST.filter(d=>!ql||norm(d.name+' '+dplace(d).join(' ')+' '+(d.owner||'')).includes(ql));
+    const r=DIST.map(d=>[d,qscore(d.name+' '+dplace(d).join(' ')+' '+(d.owner||''),ql)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
     return `<h2 class="lt">Zoeken</h2>${seg}
     <input type="search" id="q" placeholder="Distilleerderij, land of eigenaar" value="${esc(q)}" aria-label="Zoeken">
     <div class="list" style="margin-top:12px">${r.slice(0,more).map(d=>`<button class="item" data-dist="${esc(d.id)}">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r">${d.founded?esc(d.founded)+'<small>opgericht</small>':''}</div></button>`).join('')||'<p class="empty">Niets gevonden.</p>'}</div>
@@ -235,9 +248,9 @@ V.search=()=>{
     <p class="note" style="margin-top:16px">Gegevens: Wikidata (CC0). Foto's volgen.</p>`;
   }
   const code=/^\d{8,14}$/.test(ql)?ql.replace(/^0+/,''):null;
-  let r=code?all().filter(b=>[b.ean,...(b.alt||[])].some(e=>e&&String(e).replace(/^0+/,'')===code)):list().filter(b=>(!ql||norm(b.n+' '+b.d+' '+b.reg+' '+(b.cask||'')+' '+(b.ean||'')).includes(ql))&&fpass(b));
+  let r=code?all().filter(b=>[b.ean,...(b.alt||[])].some(e=>e&&String(e).replace(/^0+/,'')===code)):list().filter(b=>fpass(b)&&(b._q=qscore(b.n+' '+b.d+' '+b.reg+' '+(b.cask||''),ql)));
   const nf=(F.reg?1:0)+(F.age?1:0)+(F.price?1:0)+(F.stock?1:0);
-  r.sort(sort==='price'?(a,b)=>(low(a)??1e9)-(low(b)??1e9):(a,b)=>(b.sc||0)-(a.sc||0));
+  r.sort((a,b)=>(code?0:(b._q||0)-(a._q||0))||(sort==='price'?(low(a)??1e9)-(low(b)??1e9):(b.sc||0)-(a.sc||0)));
   const spId=LIVE?.sponsor?(LIVE.sponsor.active?LIVE.sponsor.product:null):(liveShops()?null:SPONSOR.b);
   const sp=S.verified&&!ql&&spId?get(spId):null;
   return `<h2 class="lt">Zoeken</h2>${seg}
