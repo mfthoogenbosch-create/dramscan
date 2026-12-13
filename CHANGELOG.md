@@ -5,6 +5,15 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
+### Toegevoegd
+- Kennismaking: drie korte introschermen (scannen, prijzen, collectie) met eigen illustraties, punten, "Volgende" en "Overslaan". Wordt eenmalig getoond.
+- Vernieuwde leeftijdscheck: geboortedatum met keuzelijsten (dag, maand, jaar), controle op 18+ en een duidelijke melding.
+
+### Opmerking
+- De leeftijdscheck staat nog uit, zoals gevraagd. Bekijken kan met `?leeftijd` achter het adres.
+
 ## [0.14.0] - 2026-12-13
 
 ### Gewijzigd
@@ -134,7 +143,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.11.0...v0.12.0

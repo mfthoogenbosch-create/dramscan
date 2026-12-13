@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.14.0';
+const VERSION='0.15.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -59,6 +59,7 @@ async function initDb(){
     store=st;
     const v=await st.load();
     if(v){S={...S,...v};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+    if(S.intro)$('#intro').classList.remove('on');
     dbReady=true;
     if(!v&&S.dob)save();
     const w=$('#who');w.title='Opgeslagen in je account';w.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8Z"/><path d="m9.5 13.5 2 2 3.5-3.5"/></svg><span>Opgeslagen</span>';
@@ -453,15 +454,29 @@ async function submit(b){
 function addRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);save()}
 
 /* ---------- gate ---------- */
-const GATE=false; /* leeftijdspagina tijdelijk uit */
-function gate(){$('#gate').classList.toggle('on',GATE&&!S.dob)}
+/* Leeftijdscheck: staat voorlopig uit. Bekijken kan met ?leeftijd achter het adres. */
+const GATE=false||/[?&]leeftijd\b/.test(location.search);
+function gate(){$('#gate').classList.toggle('on',GATE&&!S.dob&&!$('#intro').classList.contains('on'))}
+{const y=$('#dy'),n=new Date().getFullYear();for(let v=n-18;v>=n-100;v--){const o=document.createElement('option');o.textContent=v;y.append(o)}}
 $('#gateOk').onclick=()=>{
-  const v=$('#dob').value;if(!v){$('#gateMsg').textContent='Vul je geboortedatum in.';return}
-  const [y,mo,d]=v.split('-').map(Number);const n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<mo||(n.getMonth()+1===mo&&n.getDate()<d))a--;
-  if(a<18){$('#gateMsg').textContent='Sorry, Dramscan is alleen voor 18 jaar en ouder.';return}
-  if(a>120){$('#gateMsg').textContent='Controleer je geboortedatum.';return}
-  S.dob=v;save();gate();
+  const d=+$('#dd').value,m=+$('#dm').value,y=+$('#dy').value,msg=$('#gateMsg');
+  if(!d||!m||!y){msg.textContent='Kies je dag, maand en jaar van geboorte.';return}
+  const dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1){msg.textContent='Die datum bestaat niet. Controleer de dag.';return}
+  const n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;
+  if(a<18){msg.textContent='Sorry, Dramscan is alleen voor 18 jaar en ouder.';return}
+  S.dob=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;save();gate();
 };
+/* Kennismaking: drie schermen bij het eerste gebruik. */
+const INTRO=$('#intro'),SL=$('#slides');
+function introStep(){return Math.round(SL.scrollLeft/Math.max(1,SL.clientWidth))}
+function introSync(){const k=introStep();[...$('#dots').children].forEach((x,i)=>x.classList.toggle('on',i===k));$('#introNext').textContent=k>=2?'Aan de slag':'Volgende'}
+function introDone(){S.intro=true;save();INTRO.classList.remove('on');gate()}
+SL.addEventListener('scroll',()=>introSync(),{passive:true});
+INTRO.addEventListener('click',e=>{const b=e.target.closest('[data-intro]');if(!b)return;
+  if(b.dataset.intro==='skip')return introDone();
+  const k=introStep();if(k>=2)return introDone();
+  SL.scrollTo({left:(k+1)*SL.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(introSync,350)});
+if(!S.intro)INTRO.classList.add('on');
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -512,7 +527,7 @@ document.addEventListener('click',e=>{
    case 'togglecoll':S.collector=!S.collector;save();closeSheet();render();toast(S.collector?'Collector staat aan (demo)':'Terug naar gratis');break;
    case 'verify':showVerify();break;
    case 'doverify':S.verified=true;save();closeSheet();render();toast('Geverifieerd als 18+ (demo)');break;
-   case 'reset':S={dob:S.dob,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};save();render();toast('Alles gewist');break;
+   case 'reset':S={dob:S.dob,intro:true,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};save();render();toast('Alles gewist');break;
   }
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
