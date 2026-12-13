@@ -201,6 +201,26 @@ input[type=range]{accent-color:var(--sh2)}
 .empty p{max-width:34ch}
 @media(min-width:768px){.dhead{margin:0 -28px 16px;padding:12px 28px 0}.dhead h2{font-size:40px}}
 
+/* round 3: profile stats, collection spread, about */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.stats>*{background:var(--surf);border:0;border-radius:var(--r);box-shadow:var(--shadow);padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;min-height:76px;justify-content:center}
+.stats b{font:400 28px/1.1 "Young Serif",Georgia,serif}
+.stats span{font-size:13px;color:var(--mut)}
+.nv{font-size:13px;font-weight:500;color:var(--mut)}
+.dist{margin:6px 0 16px}
+.dbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:var(--card)}
+.dbar i{display:block;height:100%}
+.dleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.dleg span{display:inline-flex;align-items:center;gap:6px}
+.dleg span i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.about{margin-top:26px;background:var(--surf);border-radius:var(--r);box-shadow:var(--shadow);padding:0 16px}
+.about summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.about[open] summary::after{transform:rotate(-135deg)}
+.about p{margin:0 0 14px}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid currentColor;box-shadow:none}
+
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}
