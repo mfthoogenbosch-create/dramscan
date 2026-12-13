@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.7.0';
+const VERSION='0.8.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -126,6 +126,14 @@ function itemRow(b,right=''){
   return `<button class="item" data-open="${esc(b.id)}">${bottle(b,44)}<div><b>${esc(b.n)}</b><span>${[b.reg,b.age&&b.age+' jaar',b.abv&&b.abv+'%',b.ml&&b.ml+' ml'].filter(Boolean).map(esc).join(' · ')}</span></div><div class="r">${right}</div></button>`;
 }
 
+/* score ring: 50..100 fills the circle */
+function ring(sc,sz=44){const r=18,c=2*Math.PI*r,f=Math.max(0,Math.min(1,(sc-50)/50));
+  return `<svg class="ring" viewBox="0 0 44 44" width="${sz}" height="${sz}" role="img" aria-label="Score ${esc(sc)}"><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/><text x="22" y="26.5" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${esc(sc)}</text></svg>`}
+const REG=[['Islay','#40606b','#1c2d33'],['Speyside','#c27a2c','#6e3810'],['Highland','#7a5288','#38213f'],['Campbeltown','#b0603a','#5a2a16'],['Ierland','#2f7a52','#163a27'],['Japan','#b83c3c','#5a1616'],['Skye','#4d6a8a','#22324a'],['Orkney','#6d7a50','#33391f']];
+const HILLS='<svg viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V26q20-14 40-6t38-10q22-12 44 2t38 4v24Z" fill="rgba(255,255,255,.10)"/><path d="M0 40V32q26-10 52-2t50-6q30-8 58 4v12Z" fill="rgba(0,0,0,.18)"/></svg>';
+function regTiles(){return REG.map(([r,a,b])=>{const n=all().filter(x=>norm(x.reg||'')===norm(r)).length;return n?`<button class="reg" data-act="region" data-r="${esc(r)}" style="background:linear-gradient(160deg,${a},${b})"><b>${esc(r)}</b><span>${n} fles${n===1?'':'sen'}</span>${HILLS}</button>`:''}).join('')}
+function card(b){const l=low(b);return `<button class="card" data-open="${esc(b.id)}" data-rec="1"><div class="cb">${bottle(b,96)}</div><div class="ct"><b>${esc(b.n)}</b><span>${esc(b.reg||'')}</span><div class="cf">${b.sc?ring(b.sc,36):''}<em>${l?'v.a. '+eur(l):''}</em></div></div></button>`}
+
 /* ---------- views ---------- */
 let scanState=null; // {img, status:'busy'|'done'|'err', res}
 const V={};const after={};
@@ -156,6 +164,10 @@ V.scan=()=>{
   </section>
   ${body}
   ${scanAvail===false?'<p class="note">Fotoherkenning is in deze weergave niet beschikbaar. Probeer een voorbeeld hieronder of gebruik Zoeken.</p>':''}
+  <div class="sec-t"><h3>Ontdek per regio</h3></div>
+  <div class="car regs">${regTiles()}</div>
+  <div class="sec-t"><h3>Hoogst gewaardeerd</h3><button class="link" data-act="topall">Alles bekijken</button></div>
+  <div class="car">${CAT.slice().sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,8).map(card).join('')}</div>
   <div class="sec-t"><h3>${rec.length?'Recent gescand':'Probeer een voorbeeld'}</h3></div>
   ${rec.length?`<div class="list">${rec.map(b=>itemRow(b,low(b)?eur(low(b))+'<small>laagste</small>':'')).join('')}</div>`:
    `<div class="hrow">${[CAT[2],CAT[6],CAT[12]].map(b=>`<button data-open="${b.id}" data-rec="1">${bottle(b,76)}${esc(b.n)}</button>`).join('')}</div>`}
@@ -182,7 +194,7 @@ V.search=()=>{
   <div class="row" style="margin:12px 0"><div class="seg" role="group" aria-label="Sorteren">
     <button data-sort="score" aria-pressed="${sort==='score'}">Hoogste score</button><button data-sort="price" aria-pressed="${sort==='price'}">Laagste prijs</button></div></div>
   ${sp?`<div style="margin-bottom:8px">${itemRow(sp,'<span class="pill sp">Gesponsord</span>')}</div>`:''}
-  <div class="list" id="res">${r.slice(0,more).map(b=>itemRow(b,(b.sc?b.sc+'<small>':'<small>')+(low(b)?'v.a. '+eur(low(b)):'')+'</small>')).join('')||'<p class="empty">Niets gevonden.</p>'}</div>
+  <div class="list" id="res">${r.slice(0,more).map(b=>itemRow(b,(b.sc?ring(b.sc,38):'')+'<small>'+(low(b)?'v.a. '+eur(low(b)):'')+'</small>')).join('')||'<p class="empty">Niets gevonden.</p>'}</div>
   ${r.length>more?`<button class="btn sec" data-act="more" style="width:100%;margin-top:12px">Toon meer (${r.length-more})</button>`:''}
   ${dataState==='loading'?'<p class="note">Productdatabase laden…</p>':''}
   <p class="note" style="margin-top:16px">${PROD.length} flessen uit Open Food Facts (ODbL; foto's CC BY-SA). ${S.verified?'Eén gesponsorde fles per scherm, altijd gelabeld. Scores worden er nooit door beïnvloed.':'Je ziet geen reclame: je leeftijd is nog niet geverifieerd.'}</p>`;
@@ -253,7 +265,7 @@ function showBottle(id){
   const rt=S.ratings[id],w=S.wish[id],c=S.coll[id];
   const m=match(b,myP());
   sheet(`<div class="bhead">${bottle(b,150)}<div><p class="note" style="margin:0">${esc(b.d||'')}${b.custom?' · wacht op moderatie':''}</p><h2>${esc(b.n)}</h2>
-   <div class="row" style="margin-top:8px">${b.sc?`<span class="pill">Community ${b.sc}</span>`:''}${m!=null?`<span class="pill ok">${m}% match</span>`:''}${rt?`<span class="pill">Jij: ${rt.score}</span>`:''}</div></div></div>
+   <div class="row" style="margin-top:8px">${b.sc?`<span class="score">${ring(b.sc,52)}<small>Community<br>score</small></span>`:''}${m!=null?`<span class="pill ok">${m}% match</span>`:''}${rt?`<span class="pill">Jij: ${rt.score}</span>`:''}</div></div></div>
   <div class="facts"><div><b>${b.age?esc(b.age)+' j':'—'}</b><span>Leeftijd</span></div><div><b>${b.abv?esc(b.abv)+'%':'—'}</b><span>ABV</span></div>${b.prod?`<div><b>${b.ml?esc(b.ml)+' ml':'—'}</b><span>Inhoud</span></div><div><b>${esc(b.reg)}</b><span>Soort</span></div>`:`<div><b>${esc(b.cask||'—')}</b><span>Vat</span></div><div><b>${esc(b.reg||'—')}</b><span>Regio</span></div>`}</div>
   ${(()=>{const d=distOf(b);return d?`<button class="item" data-dist="${esc(d.id)}" style="margin-bottom:12px">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r"><small>Distilleerderij</small></div></button>`:''})()}
   <div class="acts"><button class="btn" data-act="rate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg><span>${rt?'Jouw score: '+rt.score:'Beoordelen'}</span></button>
@@ -261,7 +273,7 @@ function showBottle(id){
    <button class="btn sec${c?' on':''}" data-act="addcoll" aria-pressed="${!!c}">${ICON.coll}<span>${c?'In collectie ('+c.qty+')':'Collectie'}</span></button></div>
   ${b.t?`<div class="sec-t"><h3>Smaakprofiel</h3></div><div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><div class="bar"><i style="width:${b.t[i]/5*100}%"></i></div></div>`).join('')}</div>`:''}
   <div class="sec-t"><h3>Bij jou in de buurt</h3><div class="seg" role="group" aria-label="Sorteer prijzen"><button data-ps="price" aria-pressed="${psort==='price'}">Prijs</button><button data-ps="km" aria-pressed="${psort==='km'}">Afstand</button></div></div>
-  ${ps.length?`<div class="list">${ps.map(x=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(x.s.n)}</b><span>${esc(x.s.c)} · ${String(x.s.km).replace('.',',')} km · ${x.stock}</span>${x.tag?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
+  ${ps.length?`<div class="list">${ps.map(x=>`<div class="item${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?' best':''}" style="grid-template-columns:minmax(0,1fr) auto"><div>${x.p===Math.min(...ps.map(y=>y.p))&&ps.length>1?'<span class="pill ok">Laagste prijs</span>':''}<b>${esc(x.s.n)}</b><span>${esc(x.s.c)} · ${String(x.s.km).replace('.',',')} km · ${x.stock}</span>${x.tag?` <span class="pill sp">${x.tag}</span>`:''}</div><div class="r">${eur(x.p)}<small><a href="#" data-act="go" style="color:inherit">Naar slijterij</a></small></div></div>`).join('')}</div>`:'<p class="note">Nog geen prijzen voor deze fles.</p>'}
   ${hid?`<p class="note">Een actie van ${hid.hidden}% korting wordt niet getoond: de Alcoholwet staat buiten de horeca maximaal 25% toe.</p>`:''}
   ${!S.verified&&ps.some(x=>x.promo)?'<p class="note">Aanbiedingen zie je na leeftijdsverificatie (Profiel).</p>':''}
   ${b.val?`<div class="sec-t"><h3>Marktwaarde</h3></div><div class="bigv"><b>${eur(b.val[0])} – ${eur(b.val[1])}</b><span>${b.val[2]} verkopen op veilingen · laatste: ${esc(b.val[3])}</span></div>`:
@@ -410,6 +422,8 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act,id=open;
   switch(a){
    case 'more':more+=60;render();break;
+   case 'region':q=t.dataset.r;mode='b';sort='score';more=60;tab='search';render();scrollTo(0,0);break;
+   case 'topall':q='';mode='b';sort='score';more=60;tab='search';render();scrollTo(0,0);break;
    case 'pick':$('#file').click();break;
    case 'close':closeSheet();break;
    case 'back':showBottle(id);break;
