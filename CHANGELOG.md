@@ -5,6 +5,13 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-13
+
+### Toegevoegd
+- Werkt offline: buiten Claude bewaart een service worker (`sw.js`) de app, de lijsten en bekeken foto's, zodat de app zonder verbinding opent.
+- De flessenlijst wordt ook in de browser bewaard. Lukt laden niet, dan zie je de laatst bewaarde lijst met de melding "Offline: je ziet de flessenlijst van …" en een knop Vernieuwen.
+- Lukt laden niet en is er nog geen bewaarde lijst, dan staat er een duidelijke melding met "Opnieuw proberen" in plaats van stil alleen 15 voorbeeldflessen. Komt de verbinding terug, dan laadt de lijst vanzelf opnieuw.
+
 ## [0.24.0] - 2026-12-13
 
 ### Gewijzigd
@@ -227,7 +234,8 @@ Versienummers volgen [Semantic Versioning](https://semver.org/lang/nl/): `MAJOR.
 ### Gewijzigd
 - Leeftijdspagina bij de start tijdelijk uitgezet.
 
-[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/mfthoogenbosch-create/dramscan/compare/v0.21.0...v0.22.0
