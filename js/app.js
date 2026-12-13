@@ -7,7 +7,7 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- state ---------- */
-const VERSION='0.8.0';
+const VERSION='0.9.0';
 const KEY='dramscan-v1';
 let S={dob:null,verified:false,ratings:{},wish:{},coll:{},custom:{},recent:[],collector:false};
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S={...S,...l}}catch(e){}
@@ -160,7 +160,7 @@ V.scan=()=>{
   return `<section class="hero"><span class="glass"></span>
     <div><h2>Wat staat er in de schap?</h2><p>Fotografeer het etiket. Je ziet de fles, de score en waar hij bij jou in de buurt het goedkoopst is.</p>
     <div class="row"><button class="btn lg" data-act="pick">${ICON.scan.replace('<svg','<svg width="24" height="24"')}Scan etiket</button><button class="btn ghost lg" data-tab="search">${ICON.search.replace('<svg','<svg width="22" height="22"')}Zoek op naam</button></div></div>
-    <div class="hb" style="text-align:center">${bottle(CAT[0],170)}</div>
+    <div class="hb">${bottle(CAT[0],170)}<svg class="hglass" viewBox="0 0 60 84" aria-hidden="true"><defs><linearGradient id="hgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c06a"/><stop offset="1" stop-color="#c36f17"/></linearGradient></defs><ellipse cx="30" cy="81" rx="20" ry="2.5" fill="rgba(0,0,0,.25)"/><path d="M19 4c0 11-11 20-11 34 0 11 8 18 18 19v12l-11 3h30l-11-3V57c10-1 18-8 18-19C52 24 41 15 41 4Z" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/><path d="M9.5 36h41c0 10-8 17-20.5 17S9.5 46 9.5 36Z" fill="url(#hgw)"/><path d="M14 33c1-8 4-14 7-21" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/></svg></div>
   </section>
   ${body}
   ${scanAvail===false?'<p class="note">Fotoherkenning is in deze weergave niet beschikbaar. Probeer een voorbeeld hieronder of gebruik Zoeken.</p>':''}
@@ -203,7 +203,7 @@ after.search=()=>{const i=$('#q');i.oninput=()=>{q=i.value;more=60;const p=i.sel
 V.wish=()=>{
   const w=Object.keys(S.wish).map(get).filter(Boolean);
   const lim=S.collector?Infinity:10;
-  if(!w.length)return `<h2 class="lt">Wensenlijst</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p>Nog niets bewaard. Open een fles en tik op “Op wensenlijst”.</p></div>`;
+  if(!w.length)return `<h2 class="lt">Wensenlijst</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p><b>Nog niets op je wensenlijst</b>Bewaar flessen die je wilt proberen en krijg een seintje als de prijs zakt.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-tab="search">${ICON.search.replace('<svg','<svg width="20" height="20"')}Zoek een fles</button><button class="btn sec" data-act="pick">${ICON.scan.replace('<svg','<svg width="20" height="20"')}Scan etiket</button></div></div>`;
   return `<h2 class="lt">Wensenlijst</h2><p class="note">${w.length} van ${lim===Infinity?'onbeperkt':lim} flessen</p>
   <div class="list">${w.map(b=>{const a=S.wish[b.id].alert,l=low(b);const hit=a&&l&&l<=a;
    return itemRow(b,(l?eur(l):'—')+`<small>${a?'alert '+eur(a):'geen alert'}</small>`+(hit?'<span class="pill ok">Onder alert</span>':''))}).join('')}</div>`;
@@ -213,7 +213,7 @@ V.coll=()=>{
   let lo=0,hi=0,paid=0,nov=0,n=0;
   c.forEach(({b,v})=>{n+=v.qty;paid+=(v.paid||0)*v.qty;if(b.val){lo+=b.val[0]*v.qty;hi+=b.val[1]*v.qty}else nov+=v.qty});
   const lim=S.collector?Infinity:25;
-  if(!c.length)return `<h2 class="lt">Collectie</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p>Je collectie is leeg. Scan een fles en tik op “In collectie”.</p></div>`;
+  if(!c.length)return `<h2 class="lt">Collectie</h2><div class="empty">${bottle({liq:'#d8cfc8',lab:'#eee'},90)}<p><b>Je collectie is nog leeg</b>Houd bij wat je in huis hebt en zie wat je flessen waard zijn.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-tab="search">${ICON.search.replace('<svg','<svg width="20" height="20"')}Zoek een fles</button><button class="btn sec" data-act="pick">${ICON.scan.replace('<svg','<svg width="20" height="20"')}Scan etiket</button></div></div>`;
   return `<h2 class="lt">Collectie</h2>
   <div class="bigv"><span>Geschatte marktwaarde</span><b>${lo?eur(lo)+' – '+eur(hi):'Nog geen waarde'}</b>
   <span>${n} fles${n===1?'':'sen'}${paid?' · aankoop '+eur(paid):''}${nov?' · '+nov+' zonder betrouwbare waarde':''}</span></div>
@@ -264,7 +264,7 @@ function showBottle(id){
   const hid=ps.find(x=>x.hidden);
   const rt=S.ratings[id],w=S.wish[id],c=S.coll[id];
   const m=match(b,myP());
-  sheet(`<div class="bhead">${bottle(b,150)}<div><p class="note" style="margin:0">${esc(b.d||'')}${b.custom?' · wacht op moderatie':''}</p><h2>${esc(b.n)}</h2>
+  sheet(`<div class="bhead" style="--liq:${/^#[0-9a-f]{6}$/i.test(b.liq||'')?b.liq:'#b8692a'}">${bottle(b,150)}<div><p class="note" style="margin:0">${esc(b.d||'')}${b.custom?' · wacht op moderatie':''}</p><h2>${esc(b.n)}</h2>
    <div class="row" style="margin-top:8px">${b.sc?`<span class="score">${ring(b.sc,52)}<small>Community<br>score</small></span>`:''}${m!=null?`<span class="pill ok">${m}% match</span>`:''}${rt?`<span class="pill">Jij: ${rt.score}</span>`:''}</div></div></div>
   <div class="facts"><div><b>${b.age?esc(b.age)+' j':'—'}</b><span>Leeftijd</span></div><div><b>${b.abv?esc(b.abv)+'%':'—'}</b><span>ABV</span></div>${b.prod?`<div><b>${b.ml?esc(b.ml)+' ml':'—'}</b><span>Inhoud</span></div><div><b>${esc(b.reg)}</b><span>Soort</span></div>`:`<div><b>${esc(b.cask||'—')}</b><span>Vat</span></div><div><b>${esc(b.reg||'—')}</b><span>Regio</span></div>`}</div>
   ${(()=>{const d=distOf(b);return d?`<button class="item" data-dist="${esc(d.id)}" style="margin-bottom:12px">${dthumb(d)}<div><b>${esc(d.name)}</b><span>${dplace(d).map(esc).join(' · ')}</span></div><div class="r"><small>Distilleerderij</small></div></button>`:''})()}
@@ -322,9 +322,9 @@ function showDist(id){
   const bs=all().filter(b=>distOf(b)===d).slice(0,12);
   const ln=(u,t)=>u&&/^https:\/\//.test(u)?`<a class="btn sec sm" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
   sheet(`${d.photo?`${spr(d.photo,'100%','400/250',16)}
-  <p class="note" style="margin:4px 0 0">Foto: ${esc(d.photo.by)} · ${esc(d.photo.license)} · <a href="${esc(d.photo.page)}" style="color:inherit">Wikimedia Commons</a></p>`:''}
+  <p class="note" style="margin:4px 0 0">Foto: ${esc(d.photo.by)} · ${esc(d.photo.license)} · <a href="${esc(d.photo.page)}" style="color:inherit">Wikimedia Commons</a></p>
   <h2 style="font-size:30px;margin:14px 0 4px">${esc(d.name)}</h2>
-  <p class="note" style="margin:0">${dplace(d).map(esc).join(' · ')}</p>
+  <p class="note" style="margin:0">${dplace(d).map(esc).join(' · ')}</p>`:`<div class="dhead"><div><small>Distilleerderij</small><h2>${esc(d.name)}</h2><p>${dplace(d).map(esc).join(' · ')}</p></div><svg class="still" viewBox="0 0 170 120" aria-hidden="true"><defs><linearGradient id="cu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e59a5a"/><stop offset=".55" stop-color="#b8612b"/><stop offset="1" stop-color="#6e3313"/></linearGradient></defs><ellipse cx="72" cy="114" rx="56" ry="4" fill="rgba(0,0,0,.25)"/><rect x="138" y="34" width="16" height="74" rx="4" fill="#8c8f93"/><rect x="141" y="34" width="4" height="74" fill="rgba(255,255,255,.3)"/><path d="M73 22Q76 10 90 10L142 36" fill="none" stroke="url(#cu)" stroke-width="5" stroke-linecap="round"/><path d="M66 48Q68 30 70 22h7q2 8 4 26Z" fill="url(#cu)"/><path d="M42 112Q22 112 22 92Q22 66 54 58Q64 55 66 46H81Q83 55 93 58Q125 66 125 92Q125 112 105 112Z" fill="url(#cu)"/><path d="M34 90Q34 70 56 63" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="4" stroke-linecap="round"/><g fill="rgba(0,0,0,.22)"><circle cx="30" cy="96" r="1.4"/><circle cx="39" cy="96" r="1.4"/><circle cx="48" cy="96" r="1.4"/><circle cx="57" cy="96" r="1.4"/><circle cx="66" cy="96" r="1.4"/><circle cx="75" cy="96" r="1.4"/><circle cx="84" cy="96" r="1.4"/><circle cx="93" cy="96" r="1.4"/><circle cx="102" cy="96" r="1.4"/><circle cx="111" cy="96" r="1.4"/><circle cx="120" cy="96" r="1.4"/></g><rect x="58" y="78" width="30" height="12" rx="2" fill="#3a1a0c" opacity=".55"/></svg></div>`}
   <div class="facts" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${esc(d.founded||'—')}</b><span>Opgericht</span></div><div><b style="font-size:15px">${esc(d.owner||'—')}</b><span>Eigenaar</span></div></div>
   <div class="row">${ln(d.site,'Website')}${ln(d.wiki,'Wikipedia')}${ln('https://www.wikidata.org/wiki/'+d.id,'Wikidata')}</div>
   ${bs.length?`<div class="sec-t"><h3>Flessen in de database</h3></div><div class="list">${bs.map(b=>itemRow(b)).join('')}</div>`:''}

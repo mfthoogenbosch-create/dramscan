@@ -185,6 +185,22 @@ input[type=range]{accent-color:var(--sh2)}
  .regs{grid-auto-columns:minmax(176px,196px)}
 }
 
+/* round 2: hero glass, bottle colour, distillery head, empty states */
+.hb{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.hglass{position:absolute;left:-14px;bottom:0;width:46%;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.bhead{background:radial-gradient(90% 130% at 18% 0%,color-mix(in srgb,var(--liq,#b8692a) 38%,transparent),transparent 70%),linear-gradient(180deg,var(--bg),var(--card))}
+.bhead>svg,.bhead>span{filter:drop-shadow(0 8px 14px rgba(40,12,16,.22))}
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) 42%;align-items:end;gap:8px;margin:0 -16px 14px;padding:10px 16px 0;background:radial-gradient(100% 120% at 100% 0%,#8a3440,transparent 60%),linear-gradient(170deg,var(--sh),var(--deep));color:#fff;overflow:hidden}
+.dhead>div{padding-bottom:18px}
+.dhead small{color:var(--acc);font-weight:600;font-size:13px}
+.dhead h2{font-size:30px;margin:4px 0 6px}
+.dhead p{margin:0;color:rgba(255,255,255,.82);font-size:14px}
+.still{width:100%;height:auto;display:block;margin-bottom:-4px}
+.empty .btn svg{width:20px;height:20px;margin:0;display:inline}
+.empty p b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.empty p{max-width:34ch}
+@media(min-width:768px){.dhead{margin:0 -28px 16px;padding:12px 28px 0}.dhead h2{font-size:40px}}
+
 /* wider screens: app column on a deeper ground */
 @media(min-width:620px){
  body{background:light-dark(#e6ddd7,#080605)}
