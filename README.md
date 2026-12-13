@@ -93,7 +93,8 @@ curl -s -G -H "Accept: application/sparql-results+json" --data-urlencode query@s
 python3 scripts/dist.py          # DRAMSCAN_PHOTOS=0 voor alleen de gegevens
 # 4. Sprite sheets maken
 python3 scripts/sprite.py p && python3 scripts/sprite.py d
-- `python3 scripts/tiles.py`: bouwt de fotobladen `sp/p*.jpg` opnieuw op met een vaste presentatie (hele fles op een lichte tegel; witte achtergronden weggeknipt). Draai dit na `sprite.py`.
+# 5. Productfoto's in vaste presentatie (hele fles op lichte tegel)
+python3 scripts/tiles.py
 ```
 
 Wikimedia beperkt het aantal verzoeken; `dist.py` wacht dan en gaat verder.
